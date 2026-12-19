@@ -2,7 +2,8 @@
 
 Nobrova measures how scattered your attention is with three short tests, turns the results into a single 0–100 focus score and tells you which component to work on. Then it offers training matched to that weak component and a daily plan that places the training into hours.
 
-Live: https://yusufemreturan.github.io/NobrovaOdak/ *(after GitHub Pages is enabled)*
+Live: https://selamselamiii824-crypto.github.io/NobrovaOdak/
+Repo: https://github.com/selamselamiii824-crypto/NobrovaOdak
 
 ## What is inside
 
