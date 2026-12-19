@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nobrova — Dikkat ölçümü ve odak antrenmanı</title>
+<meta name="description" content="Nobrova dikkat dağınıklığını üç testle ölçer, hangi seviyede olduğunu söyler ve odağını artıracak antrenmanı adım adım gösterir.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --murekkep:#131A24; --murekkep-2:#1D2735; --kagit:#F4F1EA; --kagit-2:#EAE6DB;
+  --limon:#E9FF54; --limon-koyu:#B7CC22; --mavi:#2B59FF; --mavi-acik:#6B8CFF;
+  --turuncu:#FF7A3D; --yesil:#2FBF71; --kirmizi:#E5484D;
+  --gri:#5F6B7A; --cizgi:#D3CEBF; --beyaz:#fff;
+  --disp:"Bricolage Grotesque",system-ui,sans-serif;
+  --govde:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --bg:var(--kagit); --yazi:var(--murekkep); --yuzey:var(--beyaz); --yu-cizgi:var(--cizgi);
+  --panel:#0E141C; --panel-yazi:#E8EDF5;
+  --bolum:#EAE6DB; --cam:rgba(244,241,234,.92);
+}
+/* ---- karanlık mod ---- */
+html[data-tema="koyu"]{
+  --bg:#0B1118; --yazi:#E8EDF5; --yuzey:#131B26; --yu-cizgi:#26313F;
+  --gri:#93A3B8; --cizgi:#26313F; --murekkep:#E8EDF5;
+  --bolum:#0E151D; --cam:rgba(11,17,24,.92);
+  --limon:#E9FF54; --mavi:#6B8CFF; --yesil:#2FBF71; --kirmizi:#FF6B6E;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--yazi);font:400 17px/1.65 var(--govde);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--disp);margin:0;line-height:1.05;letter-spacing:-.02em;font-weight:800}
+p{margin:0}
+.wrap{width:min(1140px,100% - 36px);margin-inline:auto}
+a{color:inherit}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--mavi);outline-offset:3px}
+.mono{font-family:var(--mono);font-size:.78rem;letter-spacing:.04em}
+.etiket{font-family:var(--mono);font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--mavi)}
+.gizli{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* üst bar */
+header{position:sticky;top:0;z-index:60;background:var(--cam);backdrop-filter:blur(10px);border-bottom:1.5px solid var(--cizgi)}
+.bar{display:flex;align-items:center;gap:22px;height:70px}
+.mark{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--yazi)}
+.mark .n{width:30px;height:30px;border-radius:9px;background:var(--murekkep);color:#131A24;display:grid;place-items:center;
+  font:800 15px var(--disp)}
+html[data-tema="koyu"] .mark .n{background:var(--limon);color:#131A24}
+html[data-tema="koyu"] .mark b{color:var(--yazi)}
+.mark b{font:800 19px var(--disp);letter-spacing:-.03em}
+nav{margin-left:auto;display:flex;gap:22px;align-items:center}
+nav a{text-decoration:none;font-size:15px;font-weight:500;color:var(--gri);padding-bottom:2px;border-bottom:2px solid transparent}
+nav a:hover{color:var(--yazi);border-color:var(--yazi)}
+nav a.btn{background:var(--yazi);color:var(--bg);padding:9px 18px;border-radius:99px;border:0;font-weight:600}
+nav a.btn:hover{background:var(--mavi);color:#fff}
+.kontroller{display:flex;align-items:center;gap:9px;margin-left:4px}
+.dil-secim{position:relative}
+.dil-secim select{appearance:none;background:var(--yuzey);color:var(--yazi);border:1.5px solid var(--yu-cizgi);
+  border-radius:99px;padding:8px 30px 8px 13px;font:500 13.5px var(--govde);cursor:pointer;max-width:160px}
+.dil-secim select:focus-visible{outline:2px solid var(--mavi)}
+.dil-secim::after{content:"";position:absolute;right:13px;top:50%;width:6px;height:6px;border-right:2px solid var(--gri);
+  border-bottom:2px solid var(--gri);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.tema-dugme{width:40px;height:40px;border-radius:99px;border:1.5px solid var(--yu-cizgi);background:var(--yuzey);
+  color:var(--yazi);display:grid;place-items:center;cursor:pointer;padding:0;transition:.18s}
+.tema-dugme:hover{border-color:var(--mavi);transform:rotate(-12deg)}
+.tema-dugme svg{width:19px;height:19px}
+.tema-dugme .ay{display:none}
+html[data-tema="koyu"] .tema-dugme .gunes{display:none}
+html[data-tema="koyu"] .tema-dugme .ay{display:block;color:var(--limon)}
+@media(max-width:1080px){.kontroller{margin-left:auto}}
+@media(max-width:940px){nav a:not(.btn){display:none}}
+
+/* hero */
+.hero{padding:clamp(40px,6vw,86px) 0 clamp(40px,5vw,64px);position:relative;overflow:hidden}
+.hero-in{display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(26px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(2.4rem,5.6vw,4.4rem);font-weight:800;margin-top:20px}
+.hero h1 mark{background:var(--limon);color:#131A24;padding:0 .1em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero .lead{margin-top:24px;font-size:1.14rem;max-width:34em;color:var(--gri)}
+.hero .cta{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+.b-buyuk{display:inline-flex;align-items:center;gap:9px;text-decoration:none;background:var(--yazi);color:var(--bg);
+  padding:15px 26px;border-radius:99px;font-weight:700;font-size:1rem;border:0;cursor:pointer}
+.b-buyuk:hover{background:var(--mavi);color:#fff}
+.b-buyuk.ghost{background:transparent;color:var(--yazi);box-shadow:inset 0 0 0 2px var(--yazi)}
+.b-buyuk.ghost:hover{background:var(--yazi);color:var(--bg)}
+.rozet{display:inline-flex;align-items:center;gap:8px;background:var(--yazi);color:var(--bg);
+  padding:6px 14px;border-radius:99px;font:600 .8rem var(--govde)}
+html[data-tema="koyu"] .rozet{background:#18212E;color:#E8EDF5;box-shadow:inset 0 0 0 1.5px #26313F}
+.rozet i{width:7px;height:7px;border-radius:50%;background:var(--limon);animation:pip 2s infinite}
+@keyframes pip{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ölçüm kartı (hero sağ) */
+.kart-olcum{background:var(--panel);border-radius:20px;padding:22px;color:var(--panel-yazi);box-shadow:0 30px 60px -34px rgba(19,26,36,.75)}
+.kart-olcum .ust{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;color:#7C8CA3}
+.gosterge{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin-top:16px}
+.halka{position:relative;width:112px;height:112px}
+.halka svg{transform:rotate(-90deg)}
+.halka b{position:absolute;inset:0;display:grid;place-items:center;font:800 1.6rem var(--disp);color:var(--limon)}
+.gosterge .lbl{font:600 .78rem var(--mono);letter-spacing:.1em;color:#8FA1B8}
+.gosterge .deger{font:700 1.05rem var(--govde);color:#fff;margin-top:3px}
+.mini-cubuklar{display:flex;gap:5px;margin-top:14px;align-items:flex-end;height:44px}
+.mini-cubuklar i{display:block;width:100%;background:#2B3546;border-radius:2px;transition:height .4s}
+.mini-cubuklar i.dolu{background:var(--limon)}
+.kart-olcum .alt{display:flex;justify-content:space-between;margin-top:12px;font:600 .72rem var(--mono);color:#7C8CA3;letter-spacing:.1em}
+@media(max-width:900px){.hero-in{grid-template-columns:1fr}}
+
+/* bölüm iskeleti */
+section{padding:clamp(48px,6vw,86px) 0}
+.sec-head{max-width:44em;margin-bottom:36px}
+.sec-head h2{font-size:clamp(1.9rem,4vw,3rem);margin-top:12px}
+.sec-head p{color:var(--gri);margin-top:14px;font-size:1.06rem}
+
+/* 3 test kartı */
+.testler{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.test-kart{border:1.5px solid var(--yu-cizgi);border-radius:16px;padding:24px;background:var(--yuzey);display:flex;flex-direction:column;transition:.18s}
+.test-kart:hover{border-color:var(--mavi);transform:translateY(-2px)}
+.test-kart .no{font:700 .74rem var(--mono);letter-spacing:.14em;color:var(--mavi)}
+.test-kart h3{font-size:1.22rem;margin:10px 0 8px;font-family:var(--disp)}
+.test-kart p{font-size:.94rem;color:var(--gri)}
+.test-kart .sure{margin-top:auto;padding-top:16px;font:600 .78rem var(--mono);color:var(--gri);letter-spacing:.06em}
+@media(max-width:900px){.testler{grid-template-columns:1fr}}
+
+/* laboratuvar paneli */
+.lab{background:var(--panel);color:var(--panel-yazi);border-radius:0}
+.lab h2,.lab h3,.lab h4{color:#fff}
+.lab .sec-head p{color:#9FB0C6}
+.lab .etiket{color:var(--limon)}
+.lab-grid{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;align-items:start}
+.adim-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.adim-list li{border:1.5px solid #2B3546;border-radius:14px;padding:16px;cursor:pointer;transition:.18s;background:#131B26}
+.adim-list li:hover{border-color:#42506A}
+.adim-list li.aktif{border-color:var(--limon);background:#18212E}
+.adim-list li.tamam{border-color:#2FBF71}
+.adim-list .t{display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 .95rem var(--govde);color:#fff}
+.adim-list .t span:last-child{font:600 .72rem var(--mono);color:#8FA1B8;letter-spacing:.06em}
+.adim-list li.aktif .t span:last-child{color:var(--limon)}
+.adim-list li.tamam .t span:last-child{color:var(--yesil)}
+.adim-list .d{font-size:.82rem;color:#8FA1B8;margin-top:4px}
+
+.panel{background:#131B26;border:1.5px solid #2B3546;border-radius:18px;padding:clamp(18px,3vw,30px);min-height:440px;display:flex;flex-direction:column}
+.panel .baslik{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.panel .baslik h3{font-size:1.35rem}
+.panel .baslik .sayac{font:700 .8rem var(--mono);color:var(--limon);letter-spacing:.1em}
+.yonerge{color:#9FB0C6;font-size:.96rem;margin-top:8px;min-height:2.8em}
+.sahne{flex:1;display:grid;place-items:center;margin:18px 0;min-height:210px;position:relative}
+.sahne .uyaran{font:800 clamp(2.2rem,6vw,3.4rem) var(--disp);letter-spacing:.22em;color:#fff;text-align:center}
+.sahne .hedef{width:120px;height:120px;border-radius:16px;display:grid;place-items:center;font:800 2rem var(--disp);
+  background:var(--limon);color:#131A24;cursor:pointer;user-select:none;transition:transform .1s}
+.sahne .hedef:active{transform:scale(.95)}
+.sahne .nolur{color:#7C8CA3;font-size:.9rem}
+.satir{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=number]{background:#0B111A;border:1.5px solid #2B3546;color:#fff;border-radius:10px;
+  padding:12px 14px;font:400 1rem var(--govde);width:100%;max-width:280px}
+input:focus{outline:2px solid var(--limon);outline-offset:1px}
+.b{background:var(--limon);color:#131A24;border:0;border-radius:10px;padding:12px 20px;font:700 .95rem var(--govde);cursor:pointer}
+.b:hover{filter:brightness(1.06)}
+.b.alt{background:transparent;color:#E8EDF5;box-shadow:inset 0 0 0 1.5px #3B4A63}
+.b.alt:hover{background:#1B2534}
+.b:disabled{opacity:.4;cursor:not-allowed}
+.ilerleme{height:5px;background:#243040;border-radius:99px;overflow:hidden;margin-top:14px}
+.ilerleme i{display:block;height:100%;width:0;background:var(--limon);transition:width .25s}
+.geri-bildirim{font:600 .92rem var(--govde);min-height:1.5em;margin-top:10px}
+.geri-bildirim.ok{color:var(--yesil)}
+.geri-bildirim.hata{color:var(--kirmizi)}
+.ipucu-kucuk{color:#7C8CA3;font-size:.82rem;margin-top:12px}
+
+/* sonuç */
+.sonuc-kutu{border-top:1.5px solid #2B3546;margin-top:22px;padding-top:20px}
+.sonuc-kutu h4{font-size:1.05rem;margin-bottom:6px}
+.sonuc-satir{display:flex;justify-content:space-between;gap:10px;font:500 .92rem var(--govde);color:#C8D3E2;padding:7px 0;border-bottom:1px dashed #243040}
+.sonuc-satir b{font-family:var(--mono);color:#fff}
+.sonuc-satir .puan{color:var(--limon)}
+@media(max-width:940px){.lab-grid{grid-template-columns:1fr}}
+
+/* skor bölümü */
+.skor-bolum{background:var(--bolum);border-block:1.5px solid var(--cizgi)}
+.skor-grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+.halka-buyuk{position:relative;width:100%;max-width:300px;aspect-ratio:1;margin-inline:auto}
+.halka-buyuk svg{width:100%;height:100%;transform:rotate(-90deg)}
+.halka-buyuk .ic{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.halka-buyuk .ic b{display:block;font:800 3.6rem/1 var(--disp);color:var(--yazi)}
+.halka-buyuk .ic span{font:600 .72rem var(--mono);letter-spacing:.14em;color:var(--gri)}
+.seviye-etiket{text-align:center;margin-top:16px;font:800 1.3rem var(--disp)}
+.seviye-aciklama{text-align:center;color:var(--gri);font-size:.94rem;margin-top:6px}
+.alt-olcumler{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.alt-olcum{background:var(--yuzey);border:1.5px solid var(--yu-cizgi);border-radius:14px;padding:16px}
+.alt-olcum .l{font:600 .72rem var(--mono);letter-spacing:.1em;color:var(--gri)}
+.alt-olcum .v{font:800 1.5rem var(--disp);margin-top:4px}
+.alt-olcum .bant{height:7px;background:var(--bg);border-radius:99px;margin-top:10px;overflow:hidden}
+.alt-olcum .bant i{display:block;height:100%;width:0;background:var(--mavi);transition:width .6s}
+.bos-uyari{border:1.5px dashed var(--cizgi);border-radius:16px;padding:28px;color:var(--gri);font-size:.96rem;text-align:center}
+@media(max-width:900px){.skor-grid{grid-template-columns:1fr}.alt-olcumler{grid-template-columns:1fr}}
+
+/* antrenman */
+.antrenman{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.ant{background:var(--yuzey);border:1.5px solid var(--yu-cizgi);border-radius:16px;padding:24px;position:relative;overflow:hidden}
+.ant .num{position:absolute;right:14px;top:6px;font:800 4.2rem/1 var(--disp);color:var(--bolum);pointer-events:none}
+.ant h3{font-size:1.14rem;margin-bottom:8px;position:relative}
+.ant p{font-size:.94rem;color:var(--gri);position:relative}
+.ant .etki{display:inline-block;margin-top:12px;font:600 .74rem var(--mono);letter-spacing:.06em;
+  background:var(--yazi);color:var(--bg);padding:4px 10px;border-radius:99px}
+@media(max-width:900px){.antrenman{grid-template-columns:1fr}}
+
+/* plan */
+.plan-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.kutu{background:var(--yuzey);border:1.5px solid var(--yu-cizgi);border-radius:16px;padding:24px}
+.alan{margin-top:14px}
+.alan>span{display:block;font:600 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gri);margin-bottom:6px}
+.alan input{max-width:100%;background:var(--bg);border-color:var(--yu-cizgi);color:var(--yazi)}
+.radyo{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.radyo label{display:flex;gap:9px;align-items:center;font-size:.95rem;cursor:pointer}
+.radyo input{accent-color:var(--mavi);width:17px;height:17px}
+.program{font:500 .82rem/1.85 var(--mono);white-space:pre-wrap;word-break:break-word;background:var(--bg);
+  border:1.5px solid var(--yu-cizgi);border-radius:12px;padding:16px;margin-top:14px;color:var(--yazi)}
+.program b{color:var(--mavi)}
+@media(max-width:900px){.plan-grid{grid-template-columns:1fr}}
+
+/* şeffaflık tablosu */
+.tablo{width:100%;border-collapse:collapse;font-size:.92rem}
+.tablo th,.tablo td{text-align:left;padding:12px 14px;border-bottom:1.5px solid var(--cizgi);vertical-align:top}
+.tablo th{font:600 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--gri)}
+.tablo td:first-child{font-weight:600;white-space:nowrap}
+
+footer{background:var(--bolum);color:var(--gri);padding:34px 0;font-size:.88rem;border-top:1.5px solid var(--cizgi)}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+footer b{color:var(--yazi);font-family:var(--disp)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="mark" href="#top"><span class="n">N</span><b>Nobrova</b></a>
+    <nav>
+      <a href="#testler" data-i18n="menu_testler">Testler</a>
+      <a href="#skor" data-i18n="menu_skor">Seviyen</a>
+      <a href="#antrenman" data-i18n="menu_antrenman">Odak antrenmanı</a>
+      <a href="#plan" data-i18n="menu_plan">Günlük plan</a>
+      <a class="btn" href="#testler" data-i18n="menu_cta">Ölçmeye başla</a>
+    </nav>
+    <div class="kontroller">
+      <div class="dil-secim">
+        <label for="dil" class="gizli">Dil</label>
+        <select id="dil" aria-label="Dil / Language"></select>
+      </div>
+      <button class="tema-dugme" id="temaDugme" type="button" aria-label="Karanlık / aydınlık mod" title="Karanlık / aydınlık mod">
+        <svg class="gunes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/>
+        </svg>
+        <svg class="ay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div class="wrap hero-in">
+    <div>
+      <span class="rozet"><i></i> <span data-i18n="rozet">Sinirbilim × Yapay zekâ · Dikkat ölçümü</span></span>
+      <h1 data-i18n="hero_baslik">Dikkatin ne kadar dağınık, ne kadar toplanabilir?</h1>
+      <p class="lead" data-i18n="hero_p">Nobrova üç kısa testle dikkat dağınıklığını ölçer, 0–100 arası bir puan verir ve hangi seviyede olduğunu söyler. Sonra odağını artırmanın yolunu — test sonuçlarına göre seçilmiş antrenmanlarla — adım adım gösterir.</p>
+      <div class="cta">
+        <a class="b-buyuk" href="#testler" data-i18n="cta_1">Dikkatimi ölç →</a>
+        <a class="b-buyuk ghost" href="#antrenman" data-i18n="cta_2">Antrenmanları gör</a>
+      </div>
+    </div>
+    <div class="kart-olcum">
+      <div class="ust"><span data-i18n="kart_ust">DİKKAT PROFİLİ</span><span id="kartDurum">TEST BEKLİYOR</span></div>
+      <div class="gosterge">
+        <div class="halka">
+          <svg width="112" height="112" viewBox="0 0 112 112">
+            <circle cx="56" cy="56" r="48" fill="none" stroke="#243040" stroke-width="11"/>
+            <circle id="halkaCember" cx="56" cy="56" r="48" fill="none" stroke="#E9FF54" stroke-width="11"
+                    stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"/>
+          </svg>
+          <b id="halkaPuan">—</b>
+        </div>
+        <div>
+          <div class="lbl" data-i18n="kart_skor">ODAK SKORU</div>
+          <div class="deger" id="halkaSeviye">Henüz ölçülmedi</div>
+          <div class="alt" style="margin-top:10px" data-i18n="kart_alt">0–100 · 3 test ortalaması</div>
+        </div>
+      </div>
+      <div class="mini-cubuklar" id="miniCubuklar" aria-hidden="true"></div>
+      <div class="alt"><span data-i18n="kart_a">SÜREKLİ DİKKAT</span><span data-i18n="kart_b">SEÇİCİ</span><span data-i18n="kart_c">TEPKİ</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="testler">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="etiket" data-i18n="t_etiket">Nasıl ölçüyoruz</span>
+      <h2 data-i18n="t_baslik">Üç test, üç ayrı dikkat bileşeni</h2>
+      <p data-i18n="t_p">Toplam süre yaklaşık 3 dakika. Her test tek başına da çalışır; üçü bitince tek bir odak skoru çıkar. Hiçbir cevap sunucuya gönderilmez, hepsi bu tarayıcıda hesaplanır.</p>
+    </div>
+    <div class="testler">
+      <div class="test-kart">
+        <div class="no" data-i18n="k1_no">TEST 01</div>
+        <h3 data-i18n="k1_b">Sürekli dikkat</h3>
+        <p data-i18n="k1_p">Ekranda tek tek harfler çıkıyor. Sadece X gördüğünde dokunuyorsun. Kaçırdıkların ve erken dokunuşların sayılıyor.</p>
+        <div class="sure" data-i18n="k1_s">≈ 45 SANİYE · 40 UYARAN</div>
+      </div>
+      <div class="test-kart">
+        <div class="no" data-i18n="k2_no">TEST 02</div>
+        <h3 data-i18n="k2_b">Seçici dikkat</h3>
+        <p data-i18n="k2_p">İki renkli kelime çifti geliyor. Yalnızca aynı renkteki kelimenin yazdığını yazıyorsun. Diğer kelime bilerek kafa karıştırıyor.</p>
+        <div class="sure" data-i18n="k2_s">≈ 60 SANİYE · 12 DENEME</div>
+      </div>
+      <div class="test-kart">
+        <div class="no" data-i18n="k3_no">TEST 03</div>
+        <h3 data-i18n="k3_b">Tepki kontrolü</h3>
+        <p data-i18n="k3_p">Hedef yeşile döndüğü anda dokunuyorsun. Kırmızıya dönerse dokunmuyorsun. Hem hızın hem dürtüsellik puanın hesaplanıyor.</p>
+        <div class="sure" data-i18n="k3_s">≈ 50 SANİYE · 10 DENEME</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lab" id="lab">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="etiket" data-i18n="lab_etiket">Laboratuvar</span>
+      <h2 data-i18n="lab_baslik">Testler</h2>
+      <p data-i18n="lab_p">Testleri sırayla yapman gerekmiyor; istediğin testi tekrar edebilirsin. Her testin kuralı test başlarken ekranda yazılı.</p>
+    </div>
+
+    <div class="lab-grid">
+      <ul class="adim-list" id="adimList">
+        <li data-test="surekli" class="aktif">
+          <div class="t"><span data-i18n="ad1">01 · Sürekli dikkat</span><span id="durum1">HAZIR</span></div>
+          <div class="d" data-i18n="ad1_d">Harfler arasında X avı</div>
+        </li>
+        <li data-test="secici">
+          <div class="t"><span data-i18n="ad2">02 · Seçici dikkat</span><span id="durum2">HAZIR</span></div>
+          <div class="d" data-i18n="ad2_d">Aynı renkli kelimeyi bul</div>
+        </li>
+        <li data-test="tepki">
+          <div class="t"><span data-i18n="ad3">03 · Tepki kontrolü</span><span id="durum3">HAZIR</span></div>
+          <div class="d" data-i18n="ad3_d">Yeşilde dokun, kırmızıda dur</div>
+        </li>
+      </ul>
+
+      <div class="panel" id="panel">
+        <div class="baslik">
+          <h3 id="pBaslik">01 · Sürekli dikkat</h3>
+          <span class="sayac" id="pSayac">—</span>
+        </div>
+        <p class="yonerge" id="pYonerge">Aşağıda tek tek harfler belirecek. Yalnızca X harfi çıktığında "Gördüm" düğmesine dokun.</p>
+        <div class="sahne" id="pSahne">
+          <div class="nolur" data-i18n="p_bekle">Başlamak için "Testi başlat" düğmesine bas.</div>
+        </div>
+        <div class="satir" id="pKontroller">
+          <button class="b" id="pBasla" data-i18n="p_basla">Testi başlat</button>
+        </div>
+        <div class="ilerleme"><i id="pIlerleme"></i></div>
+        <div class="geri-bildirim" id="pGeri"></div>
+        <div class="ipucu-kucuk" id="pIpucu"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="skor-bolum" id="skor">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="etiket" data-i18n="s_etiket">Sonuç</span>
+      <h2 data-i18n="s_baslik">Dikkat seviyen</h2>
+      <p data-i18n="s_p">Üç testin ham sonuçları tek bir odak skoruna çevrilir. Skor yükseldikçe dikkat dağınıklığı azalır; skor düştükçe günlük yaşamda bölünmeye daha açık olduğun anlaşılır.</p>
+    </div>
+
+    <div id="skorBos" class="bos-uyari" data-i18n="s_bos">Henüz ölçüm yok. Yukarıdaki testlerden en az birini bitirdiğinde seviyen burada görünecek.</div>
+
+    <div class="skor-grid" id="skorDolu" style="display:none">
+      <div>
+        <div class="halka-buyuk">
+          <svg viewBox="0 0 240 240">
+            <circle cx="120" cy="120" r="100" fill="none" stroke="var(--cizgi)" stroke-width="18"/>
+            <circle id="buyukCember" cx="120" cy="120" r="100" fill="none" stroke="var(--mavi)" stroke-width="18"
+                    stroke-linecap="round" stroke-dasharray="628.3" stroke-dashoffset="628.3"
+                    style="transition:stroke-dashoffset .9s, stroke .4s"/>
+          </svg>
+          <div class="ic"><div><b id="buyukPuan">0</b><span data-i18n="s_halka">ODAK SKORU / 100</span></div></div>
+        </div>
+        <div class="seviye-etiket" id="buyukSeviye">—</div>
+        <div class="seviye-aciklama" id="buyukAciklama">—</div>
+      </div>
+      <div>
+        <div class="alt-olcumler">
+          <div class="alt-olcum">
+            <div class="l" data-i18n="kart_a">SÜREKLİ DİKKAT</div>
+            <div class="v" id="alt1">—</div>
+            <div class="bant"><i id="bant1"></i></div>
+          </div>
+          <div class="alt-olcum">
+            <div class="l" data-i18n="kart_b">SEÇİCİ DİKKAT</div>
+            <div class="v" id="alt2">—</div>
+            <div class="bant"><i id="bant2"></i></div>
+          </div>
+          <div class="alt-olcum">
+            <div class="l" data-i18n="kart_c">TEPKİ KONTROLÜ</div>
+            <div class="v" id="alt3">—</div>
+            <div class="bant"><i id="bant3"></i></div>
+          </div>
+        </div>
+
+        <div class="kutu" style="margin-top:18px">
+          <h3 style="font-size:1.1rem;margin-bottom:10px" data-i18n="s_ne">Bu skor ne anlatıyor</h3>
+          <p id="yorum1" style="color:var(--gri);font-size:.96rem">—</p>
+          <p id="yorum2" style="color:var(--gri);font-size:.96rem;margin-top:10px">—</p>
+          <table class="tablo" style="margin-top:16px">
+            <thead><tr><th data-i18n="s_tablo_test">Test</th><th data-i18n="s_tablo_ham">Ham sonuç</th><th data-i18n="s_tablo_puan">Puan</th></tr></thead>
+            <tbody id="tabloGovde"></tbody>
+          </table>
+          <p class="ipucu-kucuk" style="color:var(--gri)" data-i18n="s_not">Bu bir tıbbi tanı değil. Skor yalnızca bu üç görevdeki performansını yansıtır; uyku, ortam ve motivasyon sonucu değiştirebilir.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="antrenman">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="etiket" data-i18n="a_etiket">Odağını artır</span>
+      <h2 data-i18n="a_baslik">Skoruna göre antrenman</h2>
+      <p data-i18n="a_p">Aşağıdaki altı yöntem, düşük çıkan bileşene göre öne alınır. İlk üçü en kısa sürede etki edenler; son üçü kalıcı değişiklik için.</p>
+    </div>
+    <div class="antrenman" id="antrenmanListesi"></div>
+  </div>
+</section>
+
+<section id="plan" style="background:var(--bolum);border-block:1.5px solid var(--cizgi)">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="etiket" data-i18n="pl_etiket">Günlük plan</span>
+      <h2 data-i18n="pl_baslik">Odak planını kur</h2>
+      <p data-i18n="pl_p">Dikkat ritmini, mola türünü ve günlük hedefini seç; bloklar halinde bir program çıksın. İlk blok, dikkatinin en açık olduğunu söylediğin saate yerleşir.</p>
+    </div>
+    <div class="plan-grid">
+      <div class="kutu">
+        <div class="alan"><span data-i18n="pl_ad">Adın</span><input type="text" id="pAd" data-i18n-ph="pl_ad_ph" placeholder="Adını yaz"></div>
+        <div class="alan"><span data-i18n="pl_sure">Günlük hedef süre (dakika)</span><input type="number" id="pSure" min="30" max="600" data-i18n-ph="pl_sure_ph" placeholder="Örn. 180"></div>
+        <div class="alan"><span data-i18n="pl_ritim">Dikkat ritmi</span>
+          <div class="radyo">
+            <label><input type="radio" name="ritim" value="8" checked> <span data-i18n="pl_sabah">Sabah (06:00 – 11:00)</span></label>
+            <label><input type="radio" name="ritim" value="13"> <span data-i18n="pl_ogleden">Öğleden sonra (12:00 – 17:00)</span></label>
+            <label><input type="radio" name="ritim" value="19"> <span data-i18n="pl_aksam">Akşam (18:00 – 24:00)</span></label>
+          </div>
+        </div>
+        <div class="alan"><span data-i18n="pl_mola">Mola türü</span>
+          <div class="radyo">
+            <label><input type="radio" name="mola" value="25-5" checked> <span data-i18n="pl_m1">Pomodoro (25 dk + 5 dk)</span></label>
+            <label><input type="radio" name="mola" value="50-10"> <span data-i18n="pl_m2">Derin odak (50 dk + 10 dk)</span></label>
+            <label><input type="radio" name="mola" value="15-3"> <span data-i18n="pl_m3">Kısa bloklar (15 dk + 3 dk)</span></label>
+          </div>
+        </div>
+        <div class="satir" style="margin-top:16px"><button class="b" id="pOlustur" data-i18n="pl_olustur">Planı oluştur</button></div>
+      </div>
+      <div class="kutu">
+        <div class="program" id="pCikti" data-i18n="pl_bekle">Program burada görünecek.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="seffaf">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="etiket" data-i18n="sf_etiket">Şeffaflık</span>
+      <h2 data-i18n="sf_baslik">Her puanın kuralı açık</h2>
+      <p data-i18n="sf_p">Jürinin ve kullanıcının sorabileceği her şey burada yazılı. Dışarıdan hiçbir yapay zekâ servisi çağrılmıyor; puanlar sabit kurallarla hesaplanıyor.</p>
+    </div>
+    <table class="tablo">
+      <thead><tr><th data-i18n="sf_t1">Test</th><th data-i18n="sf_t2">Nasıl puanlanıyor</th><th data-i18n="sf_t3">Ham puan sınırı</th></tr></thead>
+      <tbody>
+        <tr><td data-i18n="sf_r1">Sürekli dikkat</td><td data-i18n="sf_r1p">Doğru dokunuş oranı − yanlış alarm oranı. Erken dokunma, X olmayan harfte dokunmak demek.</td><td>0 – 100</td></tr>
+        <tr><td data-i18n="sf_r2">Seçici dikkat</td><td data-i18n="sf_r2p">Doğru cevap oranı, ortalama cevap süresine göre hafifçe ağırlıklandırılır.</td><td>0 – 100</td></tr>
+        <tr><td data-i18n="sf_r3">Tepki kontrolü</td><td data-i18n="sf_r3p">Tepki süresi hızı ile kırmızıda durma başarısı birlikte değerlendirilir.</td><td>0 – 100</td></tr>
+        <tr><td data-i18n="sf_r4">Odak skoru</td><td data-i18n="sf_r4p">Yapılan testlerin ortalaması. 0–39 dağınık, 40–69 dalgalı, 70–100 toplu.</td><td>0 – 100</td></tr>
+      </tbody>
+    </table>
+    <p class="ipucu-kucuk" style="margin-top:16px;color:var(--gri)" data-i18n="sf_kaynak">Kaynaklar: Posner &amp; Petersen (1990) dikkat ağları; Eriksen &amp; Eriksen (1974) yanıt çakışması; Conners (2000) sürekli performans testi geleneği.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b>Nobrova</b> · <span data-i18n="foot_1">dikkat ölçümü ve odak antrenmanı</span></div>
+    <div data-i18n="foot_2">Tüm hesaplamalar tarayıcında · tıbbi tanı aracı değildir</div>
+  </div>
+</footer>
+
+
+<script>
+/* ============ TEMA ============ */
+(function(){
+  const kok = document.documentElement, btn = document.getElementById('temaDugme');
+  const kayit = localStorage.getItem('nobrova-tema');
+  const sistem = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  kok.setAttribute('data-tema', kayit || (sistem ? 'koyu' : 'aydinlik'));
+  btn.addEventListener('click', () => {
+    const y = kok.getAttribute('data-tema') === 'koyu' ? 'aydinlik' : 'koyu';
+    kok.setAttribute('data-tema', y);
+    localStorage.setItem('nobrova-tema', y);
+  });
+})();
+
+/* ============ DİL ============ */
+const DILLER = [
+  ["tr","Türkçe"],["en","English"],["zh","中文"],["hi","हिन्दी"],["es","Español"],
+  ["fr","Français"],["ar","العربية"],["bn","বাংলা"],["pt","Português"],["ru","Русский"],
+  ["id","Bahasa Indonesia"],["de","Deutsch"],["ja","日本語"],["ko","한국어"]
+];
+const T = {
+  tr:{
+    menu_testler:"Testler",menu_skor:"Seviyen",menu_antrenman:"Odak antrenmanı",menu_plan:"Günlük plan",menu_cta:"Ölçmeye başla",
+    rozet:"Sinirbilim × Yapay zekâ · Dikkat ölçümü",
+    hero_baslik:"Dikkatin ne kadar dağınık, ne kadar toplanabilir?",
+    hero_p:"Nobrova üç kısa testle dikkat dağınıklığını ölçer, 0–100 arası bir puan verir ve hangi seviyede olduğunu söyler. Sonra odağını artırmanın yolunu — test sonuçlarına göre seçilmiş antrenmanlarla — adım adım gösterir.",
+    cta_1:"Dikkatimi ölç →",cta_2:"Antrenmanları gör",
+    kart_ust:"DİKKAT PROFİLİ",kart_bekliyor:"TEST BEKLİYOR",kart_olculdu:"ÖLÇÜLDÜ",
+    kart_skor:"ODAK SKORU",kart_olculmedi:"Henüz ölçülmedi",kart_alt:"0–100 · 3 test ortalaması",
+    kart_a:"SÜREKLİ DİKKAT",kart_b:"SEÇİCİ",kart_c:"TEPKİ",
+    t_etiket:"Nasıl ölçüyoruz",t_baslik:"Üç test, üç ayrı dikkat bileşeni",
+    t_p:"Toplam süre yaklaşık 3 dakika. Her test tek başına da çalışır; üçü bitince tek bir odak skoru çıkar. Hiçbir cevap sunucuya gönderilmez, hepsi bu tarayıcıda hesaplanır.",
+    k1_no:"TEST 01",k1_b:"Sürekli dikkat",k1_p:"Ekranda tek tek harfler çıkıyor. Sadece X gördüğünde dokunuyorsun. Kaçırdıkların ve erken dokunuşların sayılıyor.",k1_s:"≈ 45 SANİYE · 40 UYARAN",
+    k2_no:"TEST 02",k2_b:"Seçici dikkat",k2_p:"İki renkli kelime çifti geliyor. Yalnızca aynı renkteki kelimenin yazdığını yazıyorsun. Diğer kelime bilerek kafa karıştırıyor.",k2_s:"≈ 60 SANİYE · 12 DENEME",
+    k3_no:"TEST 03",k3_b:"Tepki kontrolü",k3_p:"Hedef yeşile döndüğü anda dokunuyorsun. Kırmızıya dönerse dokunmuyorsun. Hem hızın hem dürtüsellik puanın hesaplanıyor.",k3_s:"≈ 50 SANİYE · 10 DENEME",
+    lab_etiket:"Laboratuvar",lab_baslik:"Testler",
+    lab_p:"Testleri sırayla yapman gerekmiyor; istediğin testi tekrar edebilirsin. Her testin kuralı test başlarken ekranda yazılı.",
+    ad1:"01 · Sürekli dikkat",ad1_d:"Harfler arasında X avı",ad2:"02 · Seçici dikkat",ad2_d:"Aynı renkli kelimeyi bul",ad3:"03 · Tepki kontrolü",ad3_d:"Yeşilde dokun, kırmızıda dur",
+    hazir:"HAZIR",suruyor:"SÜRÜYOR",bitti:"BİTTİ",
+    p_basla:"Testi başlat",p_suruyor:"Test sürüyor…",p_tekrar:"Tekrar dene",p_gordum:"Gördüm (boşluk)",p_dokun:"Dokun (boşluk)",p_gonder:"Gönder",
+    p_bekle:"Başlamak için “Testi başlat” düğmesine bas.",p_bitti:"Test bitti",
+    s_etiket:"Sonuç",s_baslik:"Dikkat seviyen",
+    s_p:"Üç testin ham sonuçları tek bir odak skoruna çevrilir. Skor yükseldikçe dikkat dağınıklığı azalır; skor düştükçe günlük yaşamda bölünmeye daha açık olduğun anlaşılır.",
+    s_bos:"Henüz ölçüm yok. Yukarıdaki testlerden en az birini bitirdiğinde seviyen burada görünecek.",
+    s_halka:"ODAK SKORU / 100",s_ne:"Bu skor ne anlatıyor",s_tablo_test:"Test",s_tablo_ham:"Ham sonuç",s_tablo_puan:"Puan",
+    s_not:"Bu bir tıbbi tanı değil. Skor yalnızca bu üç görevdeki performansını yansıtır; uyku, ortam ve motivasyon sonucu değiştirebilir.",
+    a_etiket:"Odağını artır",a_baslik:"Skoruna göre antrenman",
+    a_p:"Aşağıdaki altı yöntem, düşük çıkan bileşene göre öne alınır. İlk üçü en kısa sürede etki edenler; son üçü kalıcı değişiklik için.",
+    pl_etiket:"Günlük plan",pl_baslik:"Odak planını kur",
+    pl_p:"Dikkat ritmini, mola türünü ve günlük hedefini seç; bloklar halinde bir program çıksın. İlk blok, dikkatinin en açık olduğunu söylediğin saate yerleşir.",
+    pl_ad:"Adın",pl_ad_ph:"Adını yaz",pl_sure:"Günlük hedef süre (dakika)",pl_sure_ph:"Örn. 180",
+    pl_ritim:"Dikkat ritmi",pl_sabah:"Sabah (06:00 – 11:00)",pl_ogleden:"Öğleden sonra (12:00 – 17:00)",pl_aksam:"Akşam (18:00 – 24:00)",
+    pl_mola:"Mola türü",pl_m1:"Pomodoro (25 dk + 5 dk)",pl_m2:"Derin odak (50 dk + 10 dk)",pl_m3:"Kısa bloklar (15 dk + 3 dk)",
+    pl_olustur:"Planı oluştur",pl_bekle:"Program burada görünecek.",
+    sf_etiket:"Şeffaflık",sf_baslik:"Her puanın kuralı açık",
+    sf_p:"Jürinin ve kullanıcının sorabileceği her şey burada yazılı. Dışarıdan hiçbir yapay zekâ servisi çağrılmıyor; puanlar sabit kurallarla hesaplanıyor.",
+    sf_t1:"Test",sf_t2:"Nasıl puanlanıyor",sf_t3:"Ham puan sınırı",
+    sf_r1:"Sürekli dikkat",sf_r1p:"Doğru dokunuş oranı − yanlış alarm oranı. Erken dokunma, X olmayan harfte dokunmak demek.",sf_r1v:"0 – 100",
+    sf_r2:"Seçici dikkat",sf_r2p:"Doğru cevap oranı, ortalama cevap süresine göre hafifçe ağırlıklandırılır.",sf_r2v:"0 – 100",
+    sf_r3:"Tepki kontrolü",sf_r3p:"Tepki süresi hızı ile kırmızıda durma başarısı birlikte değerlendirilir.",sf_r3v:"0 – 100",
+    sf_r4:"Odak skoru",sf_r4p:"Yapılan testlerin ortalaması. 0–39 dağınık, 40–69 dalgalı, 70–100 toplu.",sf_r4v:"0 – 100",
+    sf_kaynak:"Kaynaklar: Posner & Petersen (1990) dikkat ağları; Eriksen & Eriksen (1974) yanıt çakışması; Conners (2000) sürekli performans testi geleneği.",
+    foot_1:"dikkat ölçümü ve odak antrenmanı",foot_2:"Tüm hesaplamalar tarayıcında · tıbbi tanı aracı değildir",
+    sv0:"Henüz ölçülmedi",sv1:"Toplu dikkat",sv1a:"Dikkatin bir iş üzerinde kolay dağılmıyor. Yine de sürdürmek için mola düzeni gerekiyor.",
+    sv2:"Dalgalı dikkat",sv2a:"İyi odaklandığın anlar var ama çabuk bölünüyorsun. Antrenman ve blok düzeni en çok bu seviyede işe yarıyor.",
+    sv3:"Dağınık dikkat",sv3a:"Dikkatin sık sık bölünüyor. Kısa bloklar, tek görev ve ortam düzenlemesiyle başlamak en verimlisi.",
+    y_guc:"En güçlü olduğun bileşen: ",y_zayif:"En çok çalışman gereken bileşen: ",y_dengeli:"Üç bileşen de benzer seviyede; dengeli bir antrenman programı işe yarar.",
+    y_guc_p:" Zor işleri bu bileşenin açık olduğu anlara yerleştir.",y_zayif_p:" Aşağıdaki antrenmanlar bu sıraya göre dizildi.",
+    y1:"Sürekli dikkat",y2:"Seçici dikkat",y3:"Tepki kontrolü",
+    an1:"Tek görev kuralı",an1p:"Çalışırken sekme, telefon ve bildirimleri kapat. Aynı anda ikinci bir iş açtığında dikkatin her seferinde sıfırdan kuruluyor; geri dönüş ortalama 20 saniye alıyor.",
+    an2:"25 dakikalık bloklar",an2p:"Tek blok 25 dakika, sonra 5 dakika gerçek mola (ekrana bakmadan). Dürtüsel dokunuşu azaltan en basit düzen budur.",
+    an3:"Tek renk kuralı",an3p:"Çalışma masanda yalnızca o anki işin malzemesi olsun. Görüş alanındaki her fazla nesne, seçici dikkat için bir yarışmacı demek.",
+    an4:"Uyku düzeni",an4p:"Aynı saatte yatıp aynı saatte kalkmak, sürekli dikkatin en güçlü belirleyicisi. Bir gece kötü uyku ertesi gün testte doğrudan görünür.",
+    an5:"Gürültü yerine ses",an5p:"Sessizlik zorunlu değil; sözsüz, tanıdık bir ses arka planı sabitler. Sözlü müzik seçici dikkatle doğrudan yarışır.",
+    an6:"Nefes molası",an6p:"Blok aralarında 1 dakika yavaş nefes, dürtüsel tepkiyi azaltıyor. Molayı ekranda değil, pencerede geçir.",
+    an_e1:"SÜREKLİ DİKKAT",an_e2:"TEPKİ KONTROLÜ",an_e3:"SEÇİCİ DİKKAT",
+    p_yon1:"Aşağıda tek tek harfler belirecek. Yalnızca <b>X</b> harfi çıktığında “Gördüm” düğmesine dokun (boşluk tuşu da olur).",
+    p_yon2:"İki kelime göreceksin. Yalnızca <b>aynı renkte</b> olan kelimenin yazdığını yaz. Farklı renkteyse diğerini.",
+    p_yon3:"Kare <b>yeşile</b> döndüğünde hemen dokun. <b>Kırmızıda</b> dokunma. Griyken de bekle.",
+    p_ipu1:"40 uyaran · her harf 0,9 saniye görünür · aralarda boşluk",p_ipu2:"12 deneme · 60 saniye sınır · büyük-küçük harf fark etmez",p_ipu3:"10 deneme · bekleme süresi her seferinde değişir",
+    p_cevap_ph:"Aynı renkli kelime",p_cevap_bos:"Önce bir cevap yaz.",
+    p_dogru:"Doğru",p_yanlis:"Yanlış · doğru cevap: ",p_degildi:"Bu X değildi",p_kacirdin:"Kaçırdın",
+    p_kirmizi:"Kırmızıda dokundun",p_erken:"Çok erken",p_sure:"deneme",p_sn:" sn",p_ms:" ms",
+    p_s1:"Sürekli dikkat puanı",p_s2:"Seçici dikkat puanı",p_s3:"Tepki kontrolü puanı",p_puan:"puan"
+  },
+  en:{
+    menu_testler:"Tests",menu_skor:"Your level",menu_antrenman:"Focus training",menu_plan:"Daily plan",menu_cta:"Start measuring",
+    rozet:"Neuroscience × AI · Attention measurement",
+    hero_baslik:"How scattered is your attention, and how far can you pull it together?",
+    hero_p:"Nobrova measures distractibility with three short tests, gives a score from 0 to 100 and tells you which level you are at. Then it shows, step by step, how to raise your focus — with training picked from your own results.",
+    cta_1:"Measure my attention →",cta_2:"See the training",
+    kart_ust:"ATTENTION PROFILE",kart_bekliyor:"AWAITING TEST",kart_olculdu:"MEASURED",
+    kart_skor:"FOCUS SCORE",kart_olculmedi:"Not measured yet",kart_alt:"0–100 · mean of 3 tests",
+    kart_a:"SUSTAINED",kart_b:"SELECTIVE",kart_c:"REACTION",
+    t_etiket:"How we measure",t_baslik:"Three tests, three attention components",
+    t_p:"About 3 minutes in total. Each test also works on its own; all three together give a single focus score. No answer leaves your browser.",
+    k1_no:"TEST 01",k1_b:"Sustained attention",k1_p:"Letters appear one by one. Tap only when you see X. Misses and early taps are counted.",k1_s:"≈ 45 SECONDS · 40 STIMULI",
+    k2_no:"TEST 02",k2_b:"Selective attention",k2_p:"Two coloured words appear. Type only the word written in the same colour. The other word is a deliberate distractor.",k2_s:"≈ 60 SECONDS · 12 TRIALS",
+    k3_no:"TEST 03",k3_b:"Reaction control",k3_p:"Tap the moment the target turns green. Do not tap when it turns red. Both your speed and your impulsivity are scored.",k3_s:"≈ 50 SECONDS · 10 TRIALS",
+    lab_etiket:"Laboratory",lab_baslik:"Tests",
+    lab_p:"You do not have to take the tests in order; you can repeat any test. Each test's rule is on screen when it starts.",
+    ad1:"01 · Sustained attention",ad1_d:"Hunting X among letters",ad2:"02 · Selective attention",ad2_d:"Find the same-colour word",ad3:"03 · Reaction control",ad3_d:"Tap on green, stop on red",
+    hazir:"READY",suruyor:"RUNNING",bitti:"FINISHED",
+    p_basla:"Start test",p_suruyor:"Test running…",p_tekrar:"Try again",p_gordum:"Seen (space)",p_dokun:"Tap (space)",p_gonder:"Send",
+    p_bekle:"Start the test by pressing “Start test”.",p_bitti:"Test finished",
+    s_etiket:"Result",s_baslik:"Your attention level",
+    s_p:"The raw results of the three tests turn into one focus score. A higher score means less distractibility; a lower score means you are more easily interrupted in daily life.",
+    s_bos:"No measurement yet. Finish at least one of the tests above and your level will appear here.",
+    s_halka:"FOCUS SCORE / 100",s_ne:"What this score means",s_tablo_test:"Test",s_tablo_ham:"Raw result",s_tablo_puan:"Score",
+    s_not:"This is not a medical diagnosis. The score only reflects your performance on these three tasks; sleep, environment and motivation can change it.",
+    a_etiket:"Raise your focus",a_baslik:"Training matched to your score",
+    a_p:"The six methods below are moved up according to your weakest component. The first three act fastest; the last three are for lasting change.",
+    pl_etiket:"Daily plan",pl_baslik:"Build your focus plan",
+    pl_p:"Pick your attention rhythm, break type and daily target; get a block-by-block schedule. The first block sits at the hour you say your attention is clearest.",
+    pl_ad:"Your name",pl_ad_ph:"Type your name",pl_sure:"Daily target (minutes)",pl_sure_ph:"e.g. 180",
+    pl_ritim:"Attention rhythm",pl_sabah:"Morning (06:00 – 11:00)",pl_ogleden:"Afternoon (12:00 – 17:00)",pl_aksam:"Evening (18:00 – 24:00)",
+    pl_mola:"Break type",pl_m1:"Pomodoro (25 + 5 min)",pl_m2:"Deep focus (50 + 10 min)",pl_m3:"Short blocks (15 + 3 min)",
+    pl_olustur:"Build the plan",pl_bekle:"Your schedule will appear here.",
+    sf_etiket:"Transparency",sf_baslik:"Every score's rule is open",
+    sf_p:"Everything the jury or a user might ask is written here. No external AI service is called; scores come from fixed rules.",
+    sf_t1:"Test",sf_t2:"How it is scored",sf_t3:"Raw range",
+    sf_r1:"Sustained attention",sf_r1p:"Correct-tap rate minus false-alarm rate. A false alarm is tapping on a letter that is not X.",sf_r1v:"0 – 100",
+    sf_r2:"Selective attention",sf_r2p:"Correct-answer rate, lightly weighted by mean response time.",sf_r2v:"0 – 100",
+    sf_r3:"Reaction control",sf_r3p:"Response-speed score combined with success at stopping on red.",sf_r3v:"0 – 100",
+    sf_r4:"Focus score",sf_r4p:"The mean of the tests you took. 0–39 scattered, 40–69 fluctuating, 70–100 gathered.",sf_r4v:"0 – 100",
+    sf_kaynak:"Sources: Posner & Petersen (1990) attention networks; Eriksen & Eriksen (1974) response conflict; Conners (2000) continuous performance test tradition.",
+    foot_1:"attention measurement and focus training",foot_2:"All computation in your browser · not a medical diagnostic tool",
+    sv0:"Not measured yet",sv1:"Gathered attention",sv1a:"Your attention does not scatter easily on one task. You still need breaks to sustain it.",
+    sv2:"Fluctuating attention",sv2a:"You have good moments of focus but get interrupted quickly. Training and block routines help most at this level.",
+    sv3:"Scattered attention",sv3a:"Your attention breaks often. Short blocks, one task at a time and a tidied environment are the best start.",
+    y_guc:"Your strongest component: ",y_zayif:"Your weakest component: ",y_dengeli:"All three components are similar; a balanced training programme will help.",
+    y_guc_p:" Place demanding work in the moments when this component is clear.",
+    y_zayif_p:" The training below is ordered by this.",
+    y1:"Sustained attention",y2:"Selective attention",y3:"Reaction control",
+    an1:"Single-task rule",an1p:"While you work, close tabs, phone and notifications. Every time you open a second task your attention rebuilds from scratch; the return costs about 20 seconds on average.",
+    an2:"25-minute blocks",an2p:"One block of 25 minutes, then a real 5-minute break (away from the screen). This is the simplest routine that reduces impulsive tapping.",
+    an3:"One-colour rule",an3p:"Keep only the material for the current task on your desk. Every extra object in view is a competitor for selective attention.",
+    an4:"Sleep routine",an4p:"Going to bed and waking at the same time is the strongest predictor of sustained attention. One bad night shows up directly in tomorrow's test.",
+    an5:"Sound instead of noise",an5p:"Silence is not mandatory; a steady, wordless, familiar background sound stabilises you. Music with lyrics competes directly with selective attention.",
+    an6:"Breathing break",an6p:"One minute of slow breathing between blocks lowers impulsive responding. Spend the break at the window, not on the screen.",
+    an_e1:"SUSTAINED",an_e2:"REACTION CONTROL",an_e3:"SELECTIVE",
+    p_yon1:"Letters will appear one by one below. Tap “Seen” only when the letter X appears (the space key works too).",
+    p_yon2:"You will see two words. Type only the word written in the same colour. If they differ, type the other one.",
+    p_yon3:"Tap as soon as the square turns green. Do not tap on red. Wait while it is grey too.",
+    p_ipu1:"40 stimuli · each letter shows for 0.9 s · gaps between",p_ipu2:"12 trials · 60-second limit · case does not matter",p_ipu3:"10 trials · the wait time changes every time",
+    p_cevap_ph:"Same-colour word",p_cevap_bos:"Type an answer first.",
+    p_dogru:"Correct",p_yanlis:"Wrong · correct answer: ",p_degildi:"That was not an X",p_kacirdin:"You missed it",
+    p_kirmizi:"You tapped on red",p_erken:"Too early",p_sure:"trial",p_sn:" s",p_ms:" ms",
+    p_s1:"Sustained attention score",p_s2:"Selective attention score",p_s3:"Reaction control score",p_puan:"score"
+  },
+  zh:{
+    menu_testler:"测试",menu_skor:"你的水平",menu_antrenman:"专注训练",menu_plan:"每日计划",menu_cta:"开始测量",
+    rozet:"神经科学 × 人工智能 · 注意力测量",
+    hero_baslik:"你的注意力有多分散，又能集中到什么程度？",
+    hero_p:"Nobrova 用三个简短测试测量注意力分散程度，给出 0 到 100 的分数并告诉你处于哪个水平。然后根据你的结果，逐步展示如何提高专注力。",
+    cta_1:"测量我的注意力 →",cta_2:"查看训练",
+    kart_ust:"注意力画像",kart_bekliyor:"等待测试",kart_olculdu:"已测量",
+    kart_skor:"专注分数",kart_olculmedi:"尚未测量",kart_alt:"0–100 · 三项测试平均",
+    kart_a:"持续",kart_b:"选择",kart_c:"反应",
+    t_etiket:"我们如何测量",t_baslik:"三个测试，三个注意力成分",
+    t_p:"总共约 3 分钟。每个测试也可单独进行；三项合起来得出一个专注分数。没有任何答案离开你的浏览器。",
+    k1_no:"测试 01",k1_b:"持续注意",k1_p:"字母逐个出现。只有看到 X 时才点击。漏掉和过早点击都会被记录。",k1_s:"≈ 45 秒 · 40 个刺激",
+    k2_no:"测试 02",k2_b:"选择注意",k2_p:"出现两个不同颜色的词。只输入相同颜色的那个词。另一个词是故意的干扰。",k2_s:"≈ 60 秒 · 12 次尝试",
+    k3_no:"测试 03",k3_b:"反应控制",k3_p:"目标变绿时立刻点击，变红时不要点击。速度与冲动程度都会计分。",k3_s:"≈ 50 秒 · 10 次尝试",
+    lab_etiket:"实验室",lab_baslik:"测试",
+    lab_p:"不必按顺序进行，任何测试都可以重复。测试开始时规则会显示在屏幕上。",
+    ad1:"01 · 持续注意",ad1_d:"在字母中找 X",ad2:"02 · 选择注意",ad2_d:"找出同色词",ad3:"03 · 反应控制",ad3_d:"绿色点击，红色停止",
+    hazir:"就绪",suruyor:"进行中",bitti:"已结束",
+    p_basla:"开始测试",p_suruyor:"测试进行中…",p_tekrar:"再试一次",p_gordum:"看到了（空格）",p_dokun:"点击（空格）",p_gonder:"发送",
+    p_bekle:"按“开始测试”即可开始。",p_bitti:"测试结束",
+    s_etiket:"结果",s_baslik:"你的注意力水平",
+    s_p:"三项测试的原始结果会转换为一个专注分数。分数越高越不容易分心；分数越低说明日常生活中越容易被中断。",
+    s_bos:"还没有测量。完成上面任意一项测试后，你的水平会显示在这里。",
+    s_halka:"专注分数 / 100",s_ne:"这个分数说明什么",s_tablo_test:"测试",s_tablo_ham:"原始结果",s_tablo_puan:"分数",
+    s_not:"这不是医学诊断。分数只反映你在这三项任务上的表现；睡眠、环境和动机都会改变它。",
+    a_etiket:"提高专注",a_baslik:"按分数推荐的训练",
+    a_p:"下面六种方法会根据你最弱的部分排序。前三种见效最快，后三种带来长期改变。",
+    pl_etiket:"每日计划",pl_baslik:"建立你的专注计划",
+    pl_p:"选择注意力节律、休息方式和每日目标，就会生成分块的日程。第一个区块放在你说注意力最清醒的时段。",
+    pl_ad:"你的名字",pl_ad_ph:"输入你的名字",pl_sure:"每日目标（分钟）",pl_sure_ph:"例如 180",
+    pl_ritim:"注意力节律",pl_sabah:"上午（06:00 – 11:00）",pl_ogleden:"下午（12:00 – 17:00）",pl_aksam:"晚上（18:00 – 24:00）",
+    pl_mola:"休息方式",pl_m1:"番茄钟（25 + 5 分钟）",pl_m2:"深度专注（50 + 10 分钟）",pl_m3:"短区块（15 + 3 分钟）",
+    pl_olustur:"生成计划",pl_bekle:"日程会显示在这里。",
+    sf_etiket:"透明",sf_baslik:"每个分数的规则都公开",
+    sf_p:"评审或用户可能问的一切都写在这里。不调用任何外部人工智能服务，分数由固定规则计算。",
+    sf_t1:"测试",sf_t2:"如何计分",sf_t3:"原始范围",
+    sf_r1:"持续注意",sf_r1p:"正确点击率减去误报率。在非 X 的字母上点击即为误报。",sf_r1v:"0 – 100",
+    sf_r2:"选择注意",sf_r2p:"正确率，并按平均反应时间轻微加权。",sf_r2v:"0 – 100",
+    sf_r3:"反应控制",sf_r3p:"反应速度得分与红色时成功克制的综合。",sf_r3v:"0 – 100",
+    sf_r4:"专注分数",sf_r4p:"所做测试的平均值。0–39 分散，40–69 波动，70–100 集中。",sf_r4v:"0 – 100",
+    sf_kaynak:"来源：Posner & Petersen (1990) 注意力网络；Eriksen & Eriksen (1974) 反应冲突；Conners (2000) 持续表现测试传统。",
+    foot_1:"注意力测量与专注训练",foot_2:"全部计算在你的浏览器中 · 不是医学诊断工具",
+    sv0:"尚未测量",sv1:"专注集中",sv1a:"你在单一任务上不容易分心，但仍需要休息来维持。",
+    sv2:"波动型注意力",sv2a:"你有专注良好的时刻，但很容易被打断。训练和分块节奏在这个水平最有效。",
+    sv3:"分散型注意力",sv3a:"你的注意力经常被打断。短区块、一次只做一件事、整理环境是最好的开始。",
+    y_guc:"你最强的成分：",y_zayif:"你最需要练习的成分：",y_dengeli:"三个成分相近，均衡的训练计划会有帮助。",
+    y_guc_p:" 把困难的工作放在这个成分清醒的时刻。",y_zayif_p:" 下面的训练按这个排序。",
+    y1:"持续注意",y2:"选择注意",y3:"反应控制",
+    an1:"单一任务规则",an1p:"工作时关掉标签页、手机和通知。每次打开第二项任务，注意力都要重新建立，平均需要约 20 秒才能回来。",
+    an2:"25 分钟区块",an2p:"一个区块 25 分钟，然后真正休息 5 分钟（不看屏幕）。这是减少冲动点击最简单的节奏。",
+    an3:"单一颜色规则",an3p:"桌上只放当前任务需要的东西。视野里每多一件物品，都是选择注意的竞争者。",
+    an4:"睡眠规律",an4p:"固定时间睡觉和起床是持续注意最强的预测因素。一晚没睡好，第二天测试中就会直接看到。",
+    an5:"用声音代替噪音",an5p:"不一定要安静；稳定、无歌词、熟悉的背景声能让你安定。有歌词的音乐会与选择注意直接竞争。",
+    an6:"呼吸休息",an6p:"区块之间做一分钟慢呼吸，可以降低冲动反应。休息时去窗边，而不是看屏幕。",
+    an_e1:"持续",an_e2:"反应控制",an_e3:"选择",
+    p_yon1:"下方会逐个出现字母。只有出现 X 时才点“看到了”（空格键也可以）。",
+    p_yon2:"你会看到两个词。只输入相同颜色的那个词。若颜色不同，就输入另一个。",
+    p_yon3:"方块变绿色时立刻点击。变红色时不要点击，灰色时也要等待。",
+    p_ipu1:"40 个刺激 · 每个字母显示 0.9 秒 · 之间有间隔",p_ipu2:"12 次尝试 · 60 秒限制 · 大小写不影响",p_ipu3:"10 次尝试 · 等待时间每次都不同",
+    p_cevap_ph:"同色词",p_cevap_bos:"先输入一个答案。",
+    p_dogru:"正确",p_yanlis:"错误 · 正确答案：",p_degildi:"那不是 X",p_kacirdin:"你漏掉了",
+    p_kirmizi:"你在红色时点击了",p_erken:"太早了",p_sure:"次",p_sn:" 秒",p_ms:" 毫秒",
+    p_s1:"持续注意分数",p_s2:"选择注意分数",p_s3:"反应控制分数",p_puan:"分数"
+  },
+  hi:{
+    menu_testler:"परीक्षण",menu_skor:"आपका स्तर",menu_antrenman:"फ़ोकस प्रशिक्षण",menu_plan:"रोज़ का प्लान",menu_cta:"मापना शुरू करें",
+    rozet:"न्यूरोसाइंस × एआई · ध्यान मापन",
+    hero_baslik:"आपका ध्यान कितना बिखरा है, और कितना सँभल सकता है?",
+    hero_p:"Nobrova तीन छोटे परीक्षणों से ध्यान की बिखराव को मापता है, 0 से 100 तक स्कोर देता है और बताता है कि आप किस स्तर पर हैं। फिर आपके परिणामों के आधार पर ध्यान बढ़ाने का रास्ता कदम-दर-कदम दिखाता है।",
+    cta_1:"मेरा ध्यान मापें →",cta_2:"प्रशिक्षण देखें",
+    kart_ust:"ध्यान प्रोफ़ाइल",kart_bekliyor:"परीक्षण की प्रतीक्षा",kart_olculdu:"मापा गया",
+    kart_skor:"फ़ोकस स्कोर",kart_olculmedi:"अभी मापा नहीं गया",kart_alt:"0–100 · 3 परीक्षणों का औसत",
+    kart_a:"निरंतर",kart_b:"चयनात्मक",kart_c:"प्रतिक्रिया",
+    t_etiket:"हम कैसे मापते हैं",t_baslik:"तीन परीक्षण, ध्यान के तीन घटक",
+    t_p:"कुल लगभग 3 मिनट। हर परीक्षण अलग से भी काम करता है; तीनों मिलकर एक फ़ोकस स्कोर देते हैं। कोई भी उत्तर आपके ब्राउज़र से बाहर नहीं जाता।",
+    k1_no:"परीक्षण 01",k1_b:"निरंतर ध्यान",k1_p:"एक-एक करके अक्षर आएँगे। केवल X दिखने पर टैप करें। छूटे हुए और जल्दी किए गए टैप गिने जाते हैं।",k1_s:"≈ 45 सेकंड · 40 उद्दीपक",
+    k2_no:"परीक्षण 02",k2_b:"चयनात्मक ध्यान",k2_p:"दो रंगीन शब्द आएँगे। केवल एक ही रंग में लिखा शब्द टाइप करें। दूसरा शब्द जानबूझकर भ्रम पैदा करता है।",k2_s:"≈ 60 सेकंड · 12 प्रयास",
+    k3_no:"परीक्षण 03",k3_b:"प्रतिक्रिया नियंत्रण",k3_p:"लक्ष्य हरा होते ही टैप करें। लाल होने पर न करें। गति और आवेगशीलता दोनों का स्कोर बनता है।",k3_s:"≈ 50 सेकंड · 10 प्रयास",
+    lab_etiket:"प्रयोगशाला",lab_baslik:"परीक्षण",
+    lab_p:"क्रम में करना ज़रूरी नहीं; कोई भी परीक्षण दोहरा सकते हैं। शुरू होते समय नियम स्क्रीन पर लिखा होता है।",
+    ad1:"01 · निरंतर ध्यान",ad1_d:"अक्षरों में X खोजें",ad2:"02 · चयनात्मक ध्यान",ad2_d:"एक रंग का शब्द खोजें",ad3:"03 · प्रतिक्रिया नियंत्रण",ad3_d:"हरे पर टैप, लाल पर रुकें",
+    hazir:"तैयार",suruyor:"चल रहा है",bitti:"पूरा हुआ",
+    p_basla:"परीक्षण शुरू करें",p_suruyor:"परीक्षण चल रहा है…",p_tekrar:"फिर कोशिश करें",p_gordum:"देखा (स्पेस)",p_dokun:"टैप (स्पेस)",p_gonder:"भेजें",
+    p_bekle:"“परीक्षण शुरू करें” दबाकर शुरू करें।",p_bitti:"परीक्षण पूरा",
+    s_etiket:"परिणाम",s_baslik:"आपका ध्यान स्तर",
+    s_p:"तीनों परीक्षणों के कच्चे परिणाम मिलकर एक फ़ोकस स्कोर बनाते हैं। स्कोर जितना ऊँचा, ध्यान उतना कम बिखरा; जितना नीचा, रोज़मर्रा में उतनी जल्दी टूटने की संभावना।",
+    s_bos:"अभी कोई मापन नहीं। ऊपर कोई एक परीक्षण पूरा करें और आपका स्तर यहाँ दिखेगा।",
+    s_halka:"फ़ोकस स्कोर / 100",s_ne:"यह स्कोर क्या बताता है",s_tablo_test:"परीक्षण",s_tablo_ham:"कच्चा परिणाम",s_tablo_puan:"स्कोर",
+    s_not:"यह चिकित्सीय निदान नहीं है। स्कोर केवल इन तीन कार्यों में आपके प्रदर्शन को दिखाता है; नींद, वातावरण और प्रेरणा इसे बदल सकते हैं।",
+    a_etiket:"ध्यान बढ़ाएँ",a_baslik:"आपके स्कोर के अनुसार प्रशिक्षण",
+    a_p:"नीचे दिए छह तरीके आपके सबसे कमज़ोर घटक के अनुसार ऊपर आते हैं। पहले तीन सबसे जल्दी असर करते हैं; अंतिम तीन स्थायी बदलाव के लिए।",
+    pl_etiket:"रोज़ का प्लान",pl_baslik:"अपना फ़ोकस प्लान बनाएँ",
+    pl_p:"ध्यान की लय, विराम का प्रकार और रोज़ का लक्ष्य चुनें; ब्लॉक-दर-ब्लॉक कार्यक्रम बनेगा। पहला ब्लॉक उस घंटे पर बैठता है जब आपका ध्यान सबसे साफ़ रहता है।",
+    pl_ad:"आपका नाम",pl_ad_ph:"अपना नाम लिखें",pl_sure:"रोज़ का लक्ष्य (मिनट)",pl_sure_ph:"जैसे 180",
+    pl_ritim:"ध्यान की लय",pl_sabah:"सुबह (06:00 – 11:00)",pl_ogleden:"दोपहर (12:00 – 17:00)",pl_aksam:"शाम (18:00 – 24:00)",
+    pl_mola:"विराम का प्रकार",pl_m1:"पोमोडोरो (25 + 5 मिनट)",pl_m2:"गहरा फ़ोकस (50 + 10 मिनट)",pl_m3:"छोटे ब्लॉक (15 + 3 मिनट)",
+    pl_olustur:"प्लान बनाएँ",pl_bekle:"कार्यक्रम यहाँ दिखेगा।",
+    sf_etiket:"पारदर्शिता",sf_baslik:"हर स्कोर का नियम खुला है",
+    sf_p:"जूरी या उपयोगकर्ता जो भी पूछ सकते हैं, वह यहाँ लिखा है। कोई बाहरी एआई सेवा नहीं बुलाई जाती; स्कोर तय नियमों से बनते हैं।",
+    sf_t1:"परीक्षण",sf_t2:"स्कोर कैसे बनता है",sf_t3:"कच्ची सीमा",
+    sf_r1:"निरंतर ध्यान",sf_r1p:"सही टैप की दर में से ग़लत अलार्म की दर घटाई जाती है। X न होने पर टैप करना ग़लत अलार्म है।",sf_r1v:"0 – 100",
+    sf_r2:"चयनात्मक ध्यान",sf_r2p:"सही उत्तर की दर, औसत प्रतिक्रिया समय से हल्का भारित।",sf_r2v:"0 – 100",
+    sf_r3:"प्रतिक्रिया नियंत्रण",sf_r3p:"प्रतिक्रिया गति और लाल पर रुकने की सफलता मिलकर।",sf_r3v:"0 – 100",
+    sf_r4:"फ़ोकस स्कोर",sf_r4p:"किए गए परीक्षणों का औसत। 0–39 बिखरा, 40–69 उतार-चढ़ाव, 70–100 सँभला।",sf_r4v:"0 – 100",
+    sf_kaynak:"स्रोत: Posner & Petersen (1990) ध्यान नेटवर्क; Eriksen & Eriksen (1974) प्रतिक्रिया संघर्ष; Conners (2000) सतत प्रदर्शन परीक्षण परंपरा।",
+    foot_1:"ध्यान मापन और फ़ोकस प्रशिक्षण",foot_2:"पूरी गणना आपके ब्राउज़र में · चिकित्सीय निदान उपकरण नहीं",
+    sv0:"अभी मापा नहीं गया",sv1:"सँभला ध्यान",sv1a:"एक काम पर आपका ध्यान आसानी से नहीं बिखरता। फिर भी बनाए रखने के लिए विराम चाहिए।",
+    sv2:"उतार-चढ़ाव वाला ध्यान",sv2a:"फ़ोकस के अच्छे क्षण हैं पर जल्दी टूट जाते हैं। इस स्तर पर प्रशिक्षण और ब्लॉक लय सबसे ज़्यादा मदद करती है।",
+    sv3:"बिखरा ध्यान",sv3a:"आपका ध्यान अक्सर टूटता है। छोटे ब्लॉक, एक समय एक काम और साफ़ माहौल सबसे अच्छी शुरुआत है।",
+    y_guc:"आपका सबसे मज़बूत घटक: ",y_zayif:"जिस पर सबसे ज़्यादा काम चाहिए: ",y_dengeli:"तीनों घटक लगभग समान हैं; संतुलित प्रशिक्षण मदद करेगा।",
+    y_guc_p:" कठिन काम उसी समय रखें जब यह घटक साफ़ हो।",y_zayif_p:" नीचे का प्रशिक्षण इसी क्रम में है।",
+    y1:"निरंतर ध्यान",y2:"चयनात्मक ध्यान",y3:"प्रतिक्रिया नियंत्रण",
+    an1:"एक काम का नियम",an1p:"काम के समय टैब, फ़ोन और सूचनाएँ बंद रखें। दूसरा काम खोलते ही ध्यान फिर से शून्य से बनता है; लौटने में औसतन 20 सेकंड लगते हैं।",
+    an2:"25 मिनट के ब्लॉक",an2p:"एक ब्लॉक 25 मिनट, फिर 5 मिनट असली विराम (स्क्रीन से दूर)। आवेगी टैप घटाने की सबसे सरल लय यही है।",
+    an3:"एक रंग का नियम",an3p:"मेज़ पर सिर्फ़ उसी काम का सामान रखें। नज़र में हर अतिरिक्त चीज़ चयनात्मक ध्यान के लिए एक प्रतिद्वंद्वी है।",
+    an4:"नींद की लय",an4p:"एक ही समय पर सोना और उठना निरंतर ध्यान का सबसे मज़बूत संकेतक है। एक खराब रात अगले दिन परीक्षण में सीधे दिखती है।",
+    an5:"शोर की जगह ध्वनि",an5p:"पूरा सन्नाटा ज़रूरी नहीं; स्थिर, बिना बोल, जानी-पहचानी पृष्ठभूमि ध्वनि स्थिर करती है। बोल वाला संगीत चयनात्मक ध्यान से सीधे मुकाबला करता है।",
+    an6:"साँस का विराम",an6p:"ब्लॉकों के बीच एक मिनट धीमी साँस आवेगी प्रतिक्रिया घटाती है। विराम स्क्रीन पर नहीं, खिड़की के पास बिताएँ।",
+    an_e1:"निरंतर",an_e2:"प्रतिक्रिया नियंत्रण",an_e3:"चयनात्मक",
+    p_yon1:"नीचे एक-एक करके अक्षर आएँगे। केवल X आने पर “देखा” दबाएँ (स्पेस भी चलेगा)।",
+    p_yon2:"दो शब्द दिखेंगे। केवल एक ही रंग में लिखा शब्द टाइप करें। रंग अलग हों तो दूसरा टाइप करें।",
+    p_yon3:"वर्ग हरा होते ही टैप करें। लाल पर न करें। भूरे रंग में भी प्रतीक्षा करें।",
+    p_ipu1:"40 उद्दीपक · हर अक्षर 0.9 सेकंड · बीच में अंतराल",p_ipu2:"12 प्रयास · 60 सेकंड की सीमा · छोटे-बड़े अक्षर का फ़र्क़ नहीं",p_ipu3:"10 प्रयास · प्रतीक्षा समय हर बार बदलता है",
+    p_cevap_ph:"एक रंग का शब्द",p_cevap_bos:"पहले उत्तर लिखें।",
+    p_dogru:"सही",p_yanlis:"ग़लत · सही उत्तर: ",p_degildi:"वह X नहीं था",p_kacirdin:"आपने छोड़ दिया",
+    p_kirmizi:"आपने लाल पर टैप किया",p_erken:"बहुत जल्दी",p_sure:"प्रयास",p_sn:" सेकंड",p_ms:" मि.से.",
+    p_s1:"निरंतर ध्यान स्कोर",p_s2:"चयनात्मक ध्यान स्कोर",p_s3:"प्रतिक्रिया नियंत्रण स्कोर",p_puan:"स्कोर"
+  },
+  es:{
+    menu_testler:"Pruebas",menu_skor:"Tu nivel",menu_antrenman:"Entrenamiento",menu_plan:"Plan diario",menu_cta:"Empezar a medir",
+    rozet:"Neurociencia × IA · Medición de la atención",
+    hero_baslik:"¿Cuánto se dispersa tu atención y cuánto puedes concentrarla?",
+    hero_p:"Nobrova mide tu dispersión con tres pruebas cortas, te da una puntuación de 0 a 100 y te dice en qué nivel estás. Después te muestra, paso a paso, cómo aumentar tu concentración con entrenamientos elegidos según tus resultados.",
+    cta_1:"Medir mi atención →",cta_2:"Ver los entrenamientos",
+    kart_ust:"PERFIL DE ATENCIÓN",kart_bekliyor:"ESPERANDO PRUEBA",kart_olculdu:"MEDIDO",
+    kart_skor:"PUNTUACIÓN DE CONCENTRACIÓN",kart_olculmedi:"Aún sin medir",kart_alt:"0–100 · media de 3 pruebas",
+    kart_a:"SOSTENIDA",kart_b:"SELECTIVA",kart_c:"REACCIÓN",
+    t_etiket:"Cómo medimos",t_baslik:"Tres pruebas, tres componentes de la atención",
+    t_p:"Unos 3 minutos en total. Cada prueba funciona también por separado; las tres juntas dan una única puntuación. Ninguna respuesta sale de tu navegador.",
+    k1_no:"PRUEBA 01",k1_b:"Atención sostenida",k1_p:"Aparecen letras una a una. Toca solo cuando veas X. Se cuentan los fallos y los toques precipitados.",k1_s:"≈ 45 SEGUNDOS · 40 ESTÍMULOS",
+    k2_no:"PRUEBA 02",k2_b:"Atención selectiva",k2_p:"Aparecen dos palabras de colores. Escribe solo la palabra del mismo color. La otra distrae a propósito.",k2_s:"≈ 60 SEGUNDOS · 12 ENSAYOS",
+    k3_no:"PRUEBA 03",k3_b:"Control de reacción",k3_p:"Toca en cuanto el objetivo se ponga verde. No toques si se pone rojo. Se puntúan la velocidad y la impulsividad.",k3_s:"≈ 50 SEGUNDOS · 10 ENSAYOS",
+    lab_etiket:"Laboratorio",lab_baslik:"Pruebas",
+    lab_p:"No hace falta hacerlas en orden; puedes repetir cualquiera. La regla de cada prueba aparece en pantalla al empezar.",
+    ad1:"01 · Atención sostenida",ad1_d:"Caza la X entre letras",ad2:"02 · Atención selectiva",ad2_d:"Encuentra la palabra del mismo color",ad3:"03 · Control de reacción",ad3_d:"Toca en verde, frena en rojo",
+    hazir:"LISTO",suruyor:"EN CURSO",bitti:"TERMINADO",
+    p_basla:"Empezar prueba",p_suruyor:"Prueba en curso…",p_tekrar:"Intentar de nuevo",p_gordum:"Visto (espacio)",p_dokun:"Tocar (espacio)",p_gonder:"Enviar",
+    p_bekle:"Pulsa «Empezar prueba» para comenzar.",p_bitti:"Prueba terminada",
+    s_etiket:"Resultado",s_baslik:"Tu nivel de atención",
+    s_p:"Los resultados brutos de las tres pruebas se convierten en una puntuación única. Más puntuación significa menos dispersión; menos puntuación, más facilidad para ser interrumpido en el día a día.",
+    s_bos:"Todavía no hay medición. Termina al menos una prueba y tu nivel aparecerá aquí.",
+    s_halka:"PUNTUACIÓN / 100",s_ne:"Qué dice esta puntuación",s_tablo_test:"Prueba",s_tablo_ham:"Resultado bruto",s_tablo_puan:"Puntos",
+    s_not:"No es un diagnóstico médico. La puntuación solo refleja tu rendimiento en estas tres tareas; el sueño, el entorno y la motivación pueden cambiarla.",
+    a_etiket:"Aumenta tu concentración",a_baslik:"Entrenamiento según tu puntuación",
+    a_p:"Los seis métodos se ordenan según tu componente más débil. Los tres primeros actúan más rápido; los tres últimos buscan un cambio duradero.",
+    pl_etiket:"Plan diario",pl_baslik:"Arma tu plan de concentración",
+    pl_p:"Elige tu ritmo de atención, el tipo de descanso y el objetivo diario; obtendrás un horario por bloques. El primer bloque se coloca en la hora en que dices tener la mente más clara.",
+    pl_ad:"Tu nombre",pl_ad_ph:"Escribe tu nombre",pl_sure:"Objetivo diario (minutos)",pl_sure_ph:"p. ej. 180",
+    pl_ritim:"Ritmo de atención",pl_sabah:"Mañana (06:00 – 11:00)",pl_ogleden:"Tarde (12:00 – 17:00)",pl_aksam:"Noche (18:00 – 24:00)",
+    pl_mola:"Tipo de descanso",pl_m1:"Pomodoro (25 + 5 min)",pl_m2:"Concentración profunda (50 + 10 min)",pl_m3:"Bloques cortos (15 + 3 min)",
+    pl_olustur:"Crear el plan",pl_bekle:"Tu horario aparecerá aquí.",
+    sf_etiket:"Transparencia",sf_baslik:"La regla de cada punto es pública",
+    sf_p:"Aquí está escrito todo lo que el jurado o un usuario podría preguntar. No se llama a ningún servicio de IA externo; los puntos salen de reglas fijas.",
+    sf_t1:"Prueba",sf_t2:"Cómo se puntúa",sf_t3:"Rango bruto",
+    sf_r1:"Atención sostenida",sf_r1p:"Tasa de aciertos menos tasa de falsas alarmas. Una falsa alarma es tocar en una letra que no es X.",sf_r1v:"0 – 100",
+    sf_r2:"Atención selectiva",sf_r2p:"Tasa de aciertos, ponderada ligeramente por el tiempo medio de respuesta.",sf_r2v:"0 – 100",
+    sf_r3:"Control de reacción",sf_r3p:"Velocidad de respuesta combinada con el éxito al frenar en rojo.",sf_r3v:"0 – 100",
+    sf_r4:"Puntuación global",sf_r4p:"La media de las pruebas hechas. 0–39 dispersa, 40–69 fluctuante, 70–100 concentrada.",sf_r4v:"0 – 100",
+    sf_kaynak:"Fuentes: Posner y Petersen (1990) redes de atención; Eriksen y Eriksen (1974) conflicto de respuesta; Conners (2000) tradición del test de ejecución continua.",
+    foot_1:"medición de la atención y entrenamiento de concentración",foot_2:"Todo el cálculo en tu navegador · no es una herramienta de diagnóstico médico",
+    sv0:"Aún sin medir",sv1:"Atención concentrada",sv1a:"Tu atención no se dispersa con facilidad en una tarea. Aun así necesitas descansos para mantenerla.",
+    sv2:"Atención fluctuante",sv2a:"Tienes buenos momentos de concentración pero te interrumpen rápido. En este nivel ayudan sobre todo el entrenamiento y la rutina por bloques.",
+    sv3:"Atención dispersa",sv3a:"Tu atención se rompe a menudo. Bloques cortos, una sola tarea y un entorno ordenado son el mejor comienzo.",
+    y_guc:"Tu componente más fuerte: ",y_zayif:"El que más necesita trabajo: ",y_dengeli:"Los tres componentes son parecidos; un programa equilibrado te ayudará.",
+    y_guc_p:" Coloca el trabajo difícil en los momentos en que este componente está claro.",y_zayif_p:" El entrenamiento de abajo está ordenado según esto.",
+    y1:"Atención sostenida",y2:"Atención selectiva",y3:"Control de reacción",
+    an1:"Regla de una sola tarea",an1p:"Mientras trabajas, cierra pestañas, móvil y notificaciones. Cada vez que abres una segunda tarea tu atención se reconstruye desde cero; volver cuesta unos 20 segundos de media.",
+    an2:"Bloques de 25 minutos",an2p:"Un bloque de 25 minutos y luego 5 de descanso real (sin pantallas). Es la rutina más simple para reducir los toques impulsivos.",
+    an3:"Regla de un solo color",an3p:"Ten en la mesa solo el material de la tarea actual. Cada objeto de más a la vista es un competidor de la atención selectiva.",
+    an4:"Rutina de sueño",an4p:"Acostarte y levantarte a la misma hora es el mejor predictor de la atención sostenida. Una mala noche se ve directamente en la prueba del día siguiente.",
+    an5:"Sonido en vez de ruido",an5p:"El silencio no es obligatorio; un sonido de fondo estable, sin palabras y conocido te estabiliza. La música con letra compite directamente con la atención selectiva.",
+    an6:"Pausa de respiración",an6p:"Un minuto de respiración lenta entre bloques reduce la respuesta impulsiva. Pasa el descanso junto a la ventana, no en la pantalla.",
+    an_e1:"SOSTENIDA",an_e2:"CONTROL DE REACCIÓN",an_e3:"SELECTIVA",
+    p_yon1:"Abajo aparecerán letras una a una. Toca «Visto» solo cuando aparezca la letra X (la barra espaciadora también sirve).",
+    p_yon2:"Verás dos palabras. Escribe solo la palabra del mismo color. Si son de distinto color, escribe la otra.",
+    p_yon3:"Toca en cuanto el cuadro se ponga verde. No toques en rojo. Mientras esté gris, espera.",
+    p_ipu1:"40 estímulos · cada letra 0,9 s · pausas entre ellas",p_ipu2:"12 ensayos · límite de 60 segundos · no importan las mayúsculas",p_ipu3:"10 ensayos · la espera cambia cada vez",
+    p_cevap_ph:"Palabra del mismo color",p_cevap_bos:"Escribe primero una respuesta.",
+    p_dogru:"Correcto",p_yanlis:"Incorrecto · respuesta correcta: ",p_degildi:"Esa no era una X",p_kacirdin:"La dejaste pasar",
+    p_kirmizi:"Tocaste en rojo",p_erken:"Demasiado pronto",p_sure:"ensayo",p_sn:" s",p_ms:" ms",
+    p_s1:"Puntos de atención sostenida",p_s2:"Puntos de atención selectiva",p_s3:"Puntos de control de reacción",p_puan:"puntuación"
+  }
+};
+const DIL_CEVIRI = {
+  fr:{menu_testler:"Tests",menu_skor:"Ton niveau",menu_antrenman:"Entraînement",menu_plan:"Plan du jour",menu_cta:"Commencer la mesure",
+    rozet:"Neurosciences × IA · Mesure de l'attention",hero_baslik:"Ton attention se disperse-t-elle, et jusqu'où peux-tu la rassembler ?",
+    hero_p:"Nobrova mesure ta dispersion avec trois tests courts, donne une note de 0 à 100 et te dit à quel niveau tu te situes. Puis il montre, étape par étape, comment augmenter ta concentration avec des entraînements choisis selon tes résultats.",
+    cta_1:"Mesurer mon attention →",cta_2:"Voir les entraînements",kart_ust:"PROFIL D'ATTENTION",kart_bekliyor:"EN ATTENTE",kart_olculdu:"MESURÉ",
+    kart_skor:"NOTE DE CONCENTRATION",kart_olculmedi:"Pas encore mesuré",kart_a:"SOUTENUE",kart_b:"SÉLECTIVE",kart_c:"RÉACTION",
+    t_etiket:"Comment on mesure",t_baslik:"Trois tests, trois composantes",t_p:"Environ 3 minutes au total. Chaque test marche aussi seul ; les trois donnent une seule note. Aucune réponse ne quitte ton navigateur.",
+    lab_baslik:"Tests",p_basla:"Démarrer le test",p_tekrar:"Réessayer",p_gordum:"Vu (espace)",p_dokun:"Toucher (espace)",p_gonder:"Envoyer",
+    s_baslik:"Ton niveau d'attention",s_ne:"Ce que dit cette note",a_baslik:"Entraînement selon ta note",pl_baslik:"Construis ton plan de concentration",
+    pl_olustur:"Créer le plan",sf_baslik:"La règle de chaque point est publique",foot_1:"mesure de l'attention et entraînement de concentration"},
+  ar:{menu_testler:"الاختبارات",menu_skor:"مستواك",menu_antrenman:"تدريب التركيز",menu_plan:"خطة اليوم",menu_cta:"ابدأ القياس",
+    rozet:"علم الأعصاب × الذكاء الاصطناعي · قياس الانتباه",hero_baslik:"كم يتشتت انتباهك، وإلى أي حد يمكنك جمعه؟",
+    hero_p:"يقيس Nobrova تشتت الانتباه بثلاثة اختبارات قصيرة، ويعطيك درجة من 0 إلى 100 ويخبرك في أي مستوى أنت. ثم يوضح خطوة بخطوة كيف ترفع تركيزك بتدريبات مختارة من نتائجك.",
+    cta_1:"قِس انتباهي →",cta_2:"شاهد التدريبات",kart_ust:"ملف الانتباه",kart_bekliyor:"بانتظار الاختبار",kart_olculdu:"تم القياس",
+    kart_skor:"درجة التركيز",kart_olculmedi:"لم يُقس بعد",kart_a:"مستمر",kart_b:"انتقائي",kart_c:"تفاعل",
+    t_etiket:"كيف نقيس",t_baslik:"ثلاثة اختبارات، ثلاثة مكونات للانتباه",t_p:"نحو 3 دقائق في المجموع. كل اختبار يعمل وحده أيضاً؛ والثلاثة معاً تعطي درجة تركيز واحدة. لا يغادر أي جواب متصفحك.",
+    lab_baslik:"الاختبارات",p_basla:"ابدأ الاختبار",p_tekrar:"حاول مجدداً",p_gordum:"رأيت (مسافة)",p_dokun:"المس (مسافة)",p_gonder:"إرسال",
+    s_baslik:"مستوى انتباهك",s_ne:"ماذا تعني هذه الدرجة",a_baslik:"تدريب حسب درجتك",pl_baslik:"ابنِ خطة تركيزك",
+    pl_olustur:"أنشئ الخطة",sf_baslik:"قاعدة كل درجة معلنة",foot_1:"قياس الانتباه وتدريب التركيز"},
+  bn:{menu_testler:"পরীক্ষা",menu_skor:"আপনার স্তর",menu_antrenman:"ফোকাস প্রশিক্ষণ",menu_plan:"দৈনিক পরিকল্পনা",menu_cta:"মাপা শুরু করুন",
+    rozet:"নিউরোসায়েন্স × এআই · মনোযোগ পরিমাপ",hero_baslik:"আপনার মনোযোগ কতটা ছড়ানো, আর কতটা এক করা যায়?",
+    hero_p:"Nobrova তিনটি ছোট পরীক্ষায় মনোযোগের ছড়িয়ে পড়া মাপে, ০ থেকে ১০০ স্কোর দেয় এবং আপনি কোন স্তরে আছেন তা বলে। এরপর আপনার ফলাফল অনুযায়ী মনোযোগ বাড়ানোর পথ ধাপে ধাপে দেখায়।",
+    cta_1:"আমার মনোযোগ মাপুন →",cta_2:"প্রশিক্ষণ দেখুন",kart_ust:"মনোযোগ প্রোফাইল",kart_bekliyor:"পরীক্ষার অপেক্ষা",kart_olculdu:"মাপা হয়েছে",
+    kart_skor:"ফোকাস স্কোর",kart_olculmedi:"এখনো মাপা হয়নি",kart_a:"ধারাবাহিক",kart_b:"নির্বাচক",kart_c:"প্রতিক্রিয়া",
+    t_etiket:"কীভাবে মাপি",t_baslik:"তিন পরীক্ষা, মনোযোগের তিন উপাদান",t_p:"মোট প্রায় ৩ মিনিট। প্রতিটি পরীক্ষা আলাদাভাবেও চলে; তিনটি মিলে একটি ফোকাস স্কোর দেয়। কোনো উত্তর আপনার ব্রাউজার ছাড়ে না।",
+    lab_baslik:"পরীক্ষা",p_basla:"পরীক্ষা শুরু",p_tekrar:"আবার চেষ্টা",p_gordum:"দেখেছি (স্পেস)",p_dokun:"স্পর্শ (স্পেস)",p_gonder:"পাঠান",
+    s_baslik:"আপনার মনোযোগের স্তর",s_ne:"এই স্কোর কী বলে",a_baslik:"স্কোর অনুযায়ী প্রশিক্ষণ",pl_baslik:"আপনার ফোকাস পরিকল্পনা",
+    pl_olustur:"পরিকল্পনা তৈরি",sf_baslik:"প্রতিটি স্কোরের নিয়ম খোলা",foot_1:"মনোযোগ পরিমাপ ও ফোকাস প্রশিক্ষণ"},
+  pt:{menu_testler:"Testes",menu_skor:"Seu nível",menu_antrenman:"Treino de foco",menu_plan:"Plano diário",menu_cta:"Começar a medir",
+    rozet:"Neurociência × IA · Medição da atenção",hero_baslik:"Quanto a sua atenção se dispersa e quanto você consegue concentrá-la?",
+    hero_p:"O Nobrova mede a sua dispersão com três testes curtos, dá uma pontuação de 0 a 100 e diz em que nível você está. Depois mostra, passo a passo, como aumentar o foco com treinos escolhidos a partir dos seus resultados.",
+    cta_1:"Medir a minha atenção →",cta_2:"Ver os treinos",kart_ust:"PERFIL DE ATENÇÃO",kart_bekliyor:"AGUARDANDO TESTE",kart_olculdu:"MEDIDO",
+    kart_skor:"PONTUAÇÃO DE FOCO",kart_olculmedi:"Ainda não medido",kart_a:"SUSTENTADA",kart_b:"SELETIVA",kart_c:"REAÇÃO",
+    t_etiket:"Como medimos",t_baslik:"Três testes, três componentes da atenção",t_p:"Cerca de 3 minutos no total. Cada teste também funciona sozinho; os três juntos dão uma única pontuação. Nenhuma resposta sai do seu navegador.",
+    lab_baslik:"Testes",p_basla:"Iniciar teste",p_tekrar:"Tentar de novo",p_gordum:"Vi (espaço)",p_dokun:"Tocar (espaço)",p_gonder:"Enviar",
+    s_baslik:"Seu nível de atenção",s_ne:"O que esta pontuação diz",a_baslik:"Treino conforme a sua pontuação",pl_baslik:"Monte o seu plano de foco",
+    pl_olustur:"Criar o plano",sf_baslik:"A regra de cada ponto é aberta",foot_1:"medição da atenção e treino de foco"},
+  ru:{menu_testler:"Тесты",menu_skor:"Ваш уровень",menu_antrenman:"Тренировка внимания",menu_plan:"План на день",menu_cta:"Начать измерение",
+    rozet:"Нейронауки × ИИ · Измерение внимания",hero_baslik:"Насколько рассеяно ваше внимание и насколько его можно собрать?",
+    hero_p:"Nobrova измеряет рассеянность тремя короткими тестами, ставит оценку от 0 до 100 и говорит, на каком уровне вы находитесь. Затем показывает шаг за шагом, как повысить концентрацию с помощью тренировок, подобранных по вашим результатам.",
+    cta_1:"Измерить моё внимание →",cta_2:"Смотреть тренировки",kart_ust:"ПРОФИЛЬ ВНИМАНИЯ",kart_bekliyor:"ОЖИДАНИЕ ТЕСТА",kart_olculdu:"ИЗМЕРЕНО",
+    kart_skor:"ОЦЕНКА КОНЦЕНТРАЦИИ",kart_olculmedi:"Ещё не измерено",kart_a:"УСТОЙЧИВОСТЬ",kart_b:"ИЗБИРАТЕЛЬНОСТЬ",kart_c:"РЕАКЦИЯ",
+    t_etiket:"Как мы измеряем",t_baslik:"Три теста, три компонента внимания",t_p:"Всего около 3 минут. Каждый тест работает и отдельно; вместе они дают одну оценку концентрации. Ни один ответ не покидает ваш браузер.",
+    lab_baslik:"Тесты",p_basla:"Начать тест",p_tekrar:"Попробовать снова",p_gordum:"Увидел (пробел)",p_dokun:"Нажать (пробел)",p_gonder:"Отправить",
+    s_baslik:"Ваш уровень внимания",s_ne:"Что означает эта оценка",a_baslik:"Тренировка по вашей оценке",pl_baslik:"Составьте план концентрации",
+    pl_olustur:"Создать план",sf_baslik:"Правило каждой оценки открыто",foot_1:"измерение внимания и тренировка концентрации"},
+  id:{menu_testler:"Tes",menu_skor:"Level Anda",menu_antrenman:"Latihan fokus",menu_plan:"Rencana harian",menu_cta:"Mulai mengukur",
+    rozet:"Neurosains × AI · Pengukuran atensi",hero_baslik:"Seberapa tercerai-berai atensi Anda, dan seberapa bisa dikumpulkan?",
+    hero_p:"Nobrova mengukur ketercerai-beraian atensi dengan tiga tes singkat, memberi skor 0–100 dan memberi tahu level Anda. Lalu menunjukkan langkah demi langkah cara meningkatkan fokus dengan latihan yang dipilih dari hasil Anda.",
+    cta_1:"Ukur atensi saya →",cta_2:"Lihat latihannya",kart_ust:"PROFIL ATENSI",kart_bekliyor:"MENUNGGU TES",kart_olculdu:"SUDAH DIUKUR",
+    kart_skor:"SKOR FOKUS",kart_olculmedi:"Belum diukur",kart_a:"BERTAHAN",kart_b:"SELEKTIF",kart_c:"REAKSI",
+    t_etiket:"Cara kami mengukur",t_baslik:"Tiga tes, tiga komponen atensi",t_p:"Total sekitar 3 menit. Setiap tes juga bisa berdiri sendiri; ketiganya bersama memberi satu skor fokus. Tidak ada jawaban yang meninggalkan peramban Anda.",
+    lab_baslik:"Tes",p_basla:"Mulai tes",p_tekrar:"Coba lagi",p_gordum:"Terlihat (spasi)",p_dokun:"Ketuk (spasi)",p_gonder:"Kirim",
+    s_baslik:"Level atensi Anda",s_ne:"Apa arti skor ini",a_baslik:"Latihan sesuai skor Anda",pl_baslik:"Susun rencana fokus Anda",
+    pl_olustur:"Buat rencana",sf_baslik:"Aturan setiap skor terbuka",foot_1:"pengukuran atensi dan latihan fokus"},
+  de:{menu_testler:"Tests",menu_skor:"Dein Niveau",menu_antrenman:"Fokus-Training",menu_plan:"Tagesplan",menu_cta:"Messen starten",
+    rozet:"Neurowissenschaft × KI · Aufmerksamkeitsmessung",hero_baslik:"Wie zerstreut ist deine Aufmerksamkeit – und wie weit kannst du sie bündeln?",
+    hero_p:"Nobrova misst deine Ablenkbarkeit mit drei kurzen Tests, gibt eine Punktzahl von 0 bis 100 und sagt dir, auf welchem Niveau du stehst. Danach zeigt es Schritt für Schritt, wie du deine Konzentration steigerst – mit Trainings, die aus deinen Ergebnissen gewählt werden.",
+    cta_1:"Aufmerksamkeit messen →",cta_2:"Trainings ansehen",kart_ust:"AUFMERKSAMKEITSPROFIL",kart_bekliyor:"WARTET AUF TEST",kart_olculdu:"GEMESSEN",
+    kart_skor:"FOKUSPUNKTE",kart_olculmedi:"Noch nicht gemessen",kart_a:"ANHALTEND",kart_b:"SELEKTIV",kart_c:"REAKTION",
+    t_etiket:"Wie wir messen",t_baslik:"Drei Tests, drei Komponenten",t_p:"Insgesamt etwa 3 Minuten. Jeder Test funktioniert auch allein; alle drei ergeben eine Fokuspunktzahl. Keine Antwort verlässt deinen Browser.",
+    lab_baslik:"Tests",p_basla:"Test starten",p_tekrar:"Erneut versuchen",p_gordum:"Gesehen (Leertaste)",p_dokun:"Tippen (Leertaste)",p_gonder:"Senden",
+    s_baslik:"Dein Aufmerksamkeitsniveau",s_ne:"Was diese Punktzahl sagt",a_baslik:"Training nach deiner Punktzahl",pl_baslik:"Baue deinen Fokusplan",
+    pl_olustur:"Plan erstellen",sf_baslik:"Die Regel jeder Punktzahl ist offen",foot_1:"Aufmerksamkeitsmessung und Fokus-Training"},
+  ja:{menu_testler:"テスト",menu_skor:"あなたのレベル",menu_antrenman:"集中トレーニング",menu_plan:"1日の計画",menu_cta:"測定を始める",
+    rozet:"神経科学 × AI · 注意力の測定",hero_baslik:"あなたの注意力はどれくらい散らばり、どこまでまとめられる？",
+    hero_p:"Nobrova は3つの短いテストで注意力の散らばりを測り、0〜100のスコアと現在のレベルを示します。その後、あなたの結果に合わせて選んだトレーニングで集中力を高める方法を順に示します。",
+    cta_1:"注意力を測る →",cta_2:"トレーニングを見る",kart_ust:"注意力プロフィール",kart_bekliyor:"テスト待ち",kart_olculdu:"測定済み",
+    kart_skor:"集中スコア",kart_olculmedi:"まだ測定していません",kart_a:"持続",kart_b:"選択",kart_c:"反応",
+    t_etiket:"測定方法",t_baslik:"3つのテスト、3つの要素",t_p:"合計約3分。各テストは単独でも使え、3つそろうと1つの集中スコアになります。回答がブラウザの外に出ることはありません。",
+    lab_baslik:"テスト",p_basla:"テストを開始",p_tekrar:"もう一度",p_gordum:"見た（スペース）",p_dokun:"タップ（スペース）",p_gonder:"送信",
+    s_baslik:"あなたの注意力レベル",s_ne:"このスコアの意味",a_baslik:"スコアに合わせたトレーニング",pl_baslik:"集中プランを作る",
+    pl_olustur:"プランを作成",sf_baslik:"すべてのスコアの規則を公開",foot_1:"注意力の測定と集中トレーニング"},
+  ko:{menu_testler:"테스트",menu_skor:"나의 수준",menu_antrenman:"집중 훈련",menu_plan:"하루 계획",menu_cta:"측정 시작",
+    rozet:"신경과학 × AI · 주의력 측정",hero_baslik:"당신의 주의력은 얼마나 흩어져 있고, 얼마나 모을 수 있을까요?",
+    hero_p:"Nobrova는 세 가지 짧은 테스트로 주의 산만함을 측정하고 0~100 점수와 현재 수준을 알려줍니다. 그런 다음 결과에 맞춰 고른 훈련으로 집중력을 높이는 방법을 단계별로 보여줍니다.",
+    cta_1:"내 주의력 측정하기 →",cta_2:"훈련 보기",kart_ust:"주의력 프로필",kart_bekliyor:"테스트 대기",kart_olculdu:"측정됨",
+    kart_skor:"집중 점수",kart_olculmedi:"아직 측정 안 됨",kart_a:"지속",kart_b:"선택",kart_c:"반응",
+    t_etiket:"측정 방법",t_baslik:"세 가지 테스트, 세 가지 요소",t_p:"총 약 3분. 각 테스트는 따로도 작동하고, 셋을 합치면 하나의 집중 점수가 됩니다. 어떤 답도 브라우저를 벗어나지 않습니다.",
+    lab_baslik:"테스트",p_basla:"테스트 시작",p_tekrar:"다시 시도",p_gordum:"봤음 (스페이스)",p_dokun:"터치 (스페이스)",p_gonder:"보내기",
+    s_baslik:"당신의 주의력 수준",s_ne:"이 점수의 의미",a_baslik:"점수에 맞춘 훈련",pl_baslik:"집중 계획 세우기",
+    pl_olustur:"계획 만들기",sf_baslik:"모든 점수의 규칙 공개",foot_1:"주의력 측정과 집중 훈련"}
+};
+const I18N = {
+  dil: localStorage.getItem('nobrova-dil') || 'tr',
+  t(k){
+    const d = this.dil;
+    if(T[d] && T[d][k]) return T[d][k];
+    if(DIL_CEVIRI[d] && DIL_CEVIRI[d][k]) return DIL_CEVIRI[d][k];
+    return (T.en[k] || k);
+  },
+  uygula(){
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const v = this.t(el.getAttribute('data-i18n')); if(v) el.textContent = v;
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+      const v = this.t(el.getAttribute('data-i18n-ph')); if(v) el.placeholder = v;
+    });
+    document.documentElement.lang = this.dil;
+    document.documentElement.dir = ['ar','fa','he','ur'].includes(this.dil) ? 'rtl' : 'ltr';
+    document.dispatchEvent(new CustomEvent('dil-degisti'));
+  }
+};
+(function(){
+  const sec = document.getElementById('dil');
+  DILLER.forEach(([k,a]) => { const o = document.createElement('option'); o.value = k; o.textContent = a; sec.appendChild(o); });
+  sec.value = DILLER.some(([k]) => k === I18N.dil) ? I18N.dil : 'tr';
+  I18N.uygula();
+  sec.addEventListener('change', () => {
+    I18N.dil = sec.value; localStorage.setItem('nobrova-dil', sec.value); I18N.uygula();
+  });
+})();
+
+/* ============ ORTAK DURUM ============ */
+const DURUM = {};
+const ke = id => document.getElementById(id);
+
+/* ============ HERO MİNİ GRAFİK ============ */
+(function(){
+  const kutu = ke('miniCubuklar');
+  if(!kutu) return;
+  for(let i=0;i<18;i++){ const b = document.createElement('i'); b.style.height = (18 + (i%5)*7) + '%'; kutu.appendChild(b); }
+})();
+
+/* ============ SKOR HESABI ============ */
+function seviye(s){
+  if(s === null || s === undefined) return {ad:I18N.t('sv0'), ac:'', renk:'var(--limon)'};
+  if(s >= 70) return {ad:I18N.t('sv1'), ac:I18N.t('sv1a'), renk:'var(--yesil)'};
+  if(s >= 40) return {ad:I18N.t('sv2'), ac:I18N.t('sv2a'), renk:'var(--turuncu)'};
+  return {ad:I18N.t('sv3'), ac:I18N.t('sv3a'), renk:'var(--kirmizi)'};
+}
+
+function skorHesapla(){
+  const puanlar = [];
+  for(const k of ['surekli','secici','tepki']) if(DURUM[k]) puanlar.push(DURUM[k].puan);
+  if(!puanlar.length) return null;
+  return Math.round(puanlar.reduce((a,b)=>a+b,0) / puanlar.length);
+}
+
+function skorCiz(){
+  const s = skorHesapla();
+  const hp = ke('halkaPuan'), hc = ke('halkaCember'), hs = ke('halkaSeviye');
+  const sv = seviye(s);
+  if(s === null){
+    hp.textContent = '—'; hs.textContent = I18N.t('sv0'); ke('kartDurum').textContent = I18N.t('kart_bekliyor');
+    hc.setAttribute('stroke-dashoffset', 301.6);
+  } else {
+    hp.textContent = s; hs.textContent = sv.ad;
+    hc.setAttribute('stroke', sv.renk);
+    hc.setAttribute('stroke-dashoffset', 301.6 * (1 - s/100));
+    ke('kartDurum').textContent = I18N.t('kart_olculdu');
+  }
+  const cubuklar = ke('miniCubuklar').children;
+  const degerler = ['surekli','secici','tepki'].map(k => DURUM[k] ? DURUM[k].puan : 0);
+  for(let i=0;i<cubuklar.length;i++){
+    const v = degerler[i % 3];
+    cubuklar[i].style.height = Math.max(8, v * 0.44) + 'px';
+    cubuklar[i].classList.toggle('dolu', v > 0 && i < 3);
+  }
+  if(s === null){
+    ke('skorBos').style.display = 'block'; ke('skorDolu').style.display = 'none'; return;
+  }
+  ke('skorBos').style.display = 'none'; ke('skorDolu').style.display = 'grid';
+  ke('buyukPuan').textContent = s;
+  ke('buyukSeviye').textContent = sv.ad;
+  ke('buyukSeviye').style.color = sv.renk;
+  ke('buyukAciklama').textContent = sv.ac;
+  const bc = ke('buyukCember');
+  bc.setAttribute('stroke', sv.renk);
+  bc.setAttribute('stroke-dashoffset', 628.3 * (1 - s/100));
+  ['surekli','secici','tepki'].forEach((k,i)=>{
+    const d = DURUM[k];
+    ke('alt'+(i+1)).textContent = d ? d.puan : '—';
+    ke('bant'+(i+1)).style.width = d ? d.puan + '%' : '0%';
+  });
+  const tb = ke('tabloGovde'); tb.innerHTML = '';
+  ['surekli','secici','tepki'].forEach(k=>{
+    const d = DURUM[k];
+    const tr = document.createElement('tr');
+    const ad = I18N.t(k === 'surekli' ? 'y1' : k === 'secici' ? 'y2' : 'y3');
+    tr.innerHTML = '<td>'+ad+'</td><td>'+(d?d.ham:'—')+'</td><td>'+(d?'<b>'+d.puan+'</b>':'—')+'</td>';
+    tb.appendChild(tr);
+  });
+  const enDusuk = ['surekli','secici','tepki']
+    .filter(k=>DURUM[k])
+    .sort((a,b)=>DURUM[a].puan - DURUM[b].puan)[0];
+  const enYuksek = ['surekli','secici','tepki']
+    .filter(k=>DURUM[k])
+    .sort((a,b)=>DURUM[b].puan - DURUM[a].puan)[0];
+  const adi = k => I18N.t(k === 'surekli' ? 'y1' : k === 'secici' ? 'y2' : 'y3');
+  let y1 = '', y2 = '';
+  if(enYuksek) y1 = I18N.t('y_guc') + adi(enYuksek) + ' (' + DURUM[enYuksek].puan + ')' + I18N.t('y_guc_p');
+  if(enDusuk && enDusuk !== enYuksek) y2 = I18N.t('y_zayif') + adi(enDusuk) + ' (' + DURUM[enDusuk].puan + ')' + I18N.t('y_zayif_p');
+  else if(enDusuk) y2 = I18N.t('y_dengeli');
+  ke('yorum1').textContent = y1; ke('yorum2').textContent = y2;
+  antrenmanCiz();
+}
+
+/* ============ ANTRENMAN ============ */
+function antrenmanCiz(){
+  const kap = ke('antrenmanListesi'); kap.innerHTML = '';
+  const sirali = [['surekli','an1','an_e1'],['tepki','an2','an_e2'],['secici','an3','an_e3'],
+                  ['surekli','an4','an_e1'],['secici','an5','an_e3'],['tepki','an6','an_e2']].slice().sort((a,b)=>{
+    const pa = DURUM[a[0]] ? DURUM[a[0]].puan : 101;
+    const pb = DURUM[b[0]] ? DURUM[b[0]].puan : 101;
+    return pa - pb;
+  });
+  sirali.forEach((a,i)=>{
+    const d = document.createElement('div'); d.className = 'ant';
+    d.innerHTML = '<div class="num">'+(i+1)+'</div><h3>'+I18N.t(a[1])+'</h3><p>'+I18N.t(a[1]+'p')+'</p><span class="etki">'+I18N.t(a[2])+'</span>';
+    kap.appendChild(d);
+  });
+}
+
+/* ============ TEST MOTORU ============ */
+const Motor = (function(){
+  const sahne = () => ke('pSahne');
+  let aktifTest = null;
+
+  function panelHazirla(t){
+    ke('pBaslik').textContent = t.ad();
+    ke('pYonerge').innerHTML = t.yonerge();
+    ke('pIpucu').textContent = t.ipucu();
+    ke('pSayac').textContent = '—';
+    ke('pIlerleme').style.width = '0%';
+    ke('pGeri').textContent = ''; ke('pGeri').className = 'geri-bildirim';
+    sahne().innerHTML = '<div class="nolur">' + I18N.t('p_bekle') + '</div>';
+    ke('pKontroller').innerHTML = '<button class="b" id="pBasla">' + I18N.t('p_basla') + '</button>';
+    ke('pBasla').addEventListener('click', () => baslat(t));
+    document.querySelectorAll('#adimList li').forEach(li =>
+      li.classList.toggle('aktif', li.dataset.test === t.kod));
+  }
+
+  function baslat(t){
+    if(aktifTest && aktifTest !== t) aktifTest.durdur();
+    aktifTest = t;
+    ke('pBasla').disabled = true;
+    ke('pBasla').textContent = I18N.t('p_suruyor');
+    ke('durum' + t.no).textContent = I18N.t('suruyor');
+    t.kur();
+  }
+
+  function bitir(t, puan, ham, mesaj){
+    aktifTest = null;
+    DURUM[t.kod] = { puan, ham };
+    ke('pSayac').textContent = I18N.t('bitti');
+    ke('pIlerleme').style.width = '100%';
+    ke('durum' + t.no).textContent = I18N.t('bitti');
+    document.querySelector('#adimList li[data-test="' + t.kod + '"]').classList.add('tamam');
+    ke('pKontroller').innerHTML = '<button class="b" id="pTekrar">' + I18N.t('p_tekrar') + '</button>';
+    ke('pTekrar').addEventListener('click', () => { panelHazirla(t); });
+    ke('pGeri').textContent = mesaj + ' · ' + puan + ' / 100';
+    ke('pGeri').className = 'geri-bildirim ok';
+    skorCiz();
+    if(puan > 0 && skorHesapla() !== null){
+      setTimeout(() => { ke('skor').scrollIntoView({behavior:'smooth', block:'start'}); }, 900);
+    }
+  }
+
+  function ilerleme(n, toplam, metin){
+    ke('pSayac').textContent = metin || (n + ' / ' + toplam);
+    ke('pIlerleme').style.width = (n / toplam * 100) + '%';
+  }
+
+  return { panelHazirla, baslat, bitir, ilerleme, sahne, aktif: () => aktifTest };
+})();
+
+/* ============ TEST 01: SÜREKLİ DİKKAT ============ */
+const TEST_SUREKLI = {
+  kod:'surekli', no:1,
+  ad(){ return I18N.t('ad1'); },
+  yonerge(){ return I18N.t('p_yon1'); },
+  ipucu(){ return I18N.t('p_ipu1'); },
+  HARFLER:['A','B','C','D','E','F','H','K','L','M','N','P','R','S','T','X','X','X'],
+  TOPLAM:40, GORUNME:900, ARALIK:250,
+  sira:0, hedefSayisi:0, dogru:0, kacirilan:0, yanlis:0, hedefAcik:false, tepkiVerildi:false, zaman:null,
+
+  kur(){
+    const t = this;
+    t.sira=0; t.hedefSayisi=0; t.dogru=0; t.kacirilan=0; t.yanlis=0; t.zaman=null;
+    ke('pKontroller').innerHTML = '<button class="b" id="pGordum">' + I18N.t('p_gordum') + '</button>';
+    ke('pGordum').addEventListener('click', () => t.dokun());
+    document.addEventListener('keydown', t.tus = e => { if(e.code === 'Space'){ e.preventDefault(); t.dokun(); } });
+    t.sonraki();
+  },
+  durdur(){ clearTimeout(this.zaman); document.removeEventListener('keydown', this.tus); },
+  dokun(){
+    if(Motor.aktif() !== this || this.tepkiVerildi) return;
+    if(this.hedefAcik){ this.dogru++; this.tepkiVerildi = true;
+      ke('pGeri').textContent = I18N.t('p_dogru'); ke('pGeri').className = 'geri-bildirim ok'; }
+    else { this.yanlis++; this.tepkiVerildi = true;
+      ke('pGeri').textContent = I18N.t('p_degildi'); ke('pGeri').className = 'geri-bildirim hata'; }
+  },
+  sonraki(){
+    const t = this;
+    if(Motor.aktif() !== t) return;
+    if(t.sira >= t.TOPLAM){ t.bitti(); return; }
+    t.sira++;
+    Motor.ilerleme(t.sira, t.TOPLAM);
+    const h = t.HARFLER[Math.floor(Math.random() * t.HARFLER.length)];
+    t.hedefAcik = h === 'X'; t.tepkiVerildi = false;
+    if(t.hedefAcik) t.hedefSayisi++;
+    Motor.sahne().innerHTML = '<div class="uyaran">' + h + '</div>';
+    ke('pGeri').textContent = ''; ke('pGeri').className = 'geri-bildirim';
+    t.zaman = setTimeout(() => {
+      if(Motor.aktif() !== t) return;
+      if(t.hedefAcik && !t.tepkiVerildi) t.kacirilan++;
+      Motor.sahne().innerHTML = '<div class="nolur">·</div>';
+      t.zaman = setTimeout(() => t.sonraki(), t.ARALIK);
+    }, t.GORUNME);
+  },
+  bitti(){
+    const t = this;
+    t.durdur();
+    Motor.sahne().innerHTML = '<div class="nolur">' + I18N.t('p_bitti') + '</div>';
+    const vurma = t.hedefSayisi ? t.dogru / t.hedefSayisi : 0;
+    const yanlisOran = (t.TOPLAM - t.hedefSayisi) ? t.yanlis / (t.TOPLAM - t.hedefSayisi) : 0;
+    const puan = Math.max(0, Math.min(100, Math.round((vurma - yanlisOran * 0.8) * 100)));
+    Motor.bitir(t, puan,
+      I18N.t('p_dogru') + ' ' + t.dogru + '/' + t.hedefSayisi + ' · ' + t.kacirilan + ' / ' + t.yanlis,
+      I18N.t('p_s1'));
+  }
+};
+
+/* ============ TEST 02: SEÇİCİ DİKKAT ============ */
+const TEST_SECICI = {
+  kod:'secici', no:2,
+  ad(){ return I18N.t('ad2'); },
+  yonerge(){ return I18N.t('p_yon2'); },
+  ipucu(){ return I18N.t('p_ipu2'); },
+  KELIMELER:{
+    tr:['KAPI','MASA','KALEM','DEFTER','LAMBA','CAM','SOKAK','DENIZ','KITAP','SANDALYE','BULUT','TAS'],
+    en:['DOOR','TABLE','PENCIL','NOTEBOOK','LAMP','GLASS','STREET','SEA','BOOK','CHAIR','CLOUD','STONE']
+  },
+  RENKLER:[{kod:'#2B59FF'},{kod:'#FF7A3D'}],
+  TOPLAM:12, SURE:60,
+  deneme:0, dogru:0, sureler:[], t0:0, cevap:'', zaman:null, bitis:null,
+
+  kur(){
+    const t = this;
+    t.deneme=0; t.dogru=0; t.sureler=[]; t.zaman=null;
+    ke('pKontroller').innerHTML = '<input type="text" id="pCevap" autocomplete="off" placeholder="' + I18N.t('p_cevap_ph') + '"><button class="b" id="pGonder">' + I18N.t('p_gonder') + '</button>';
+    ke('pGonder').addEventListener('click', () => t.gonder());
+    ke('pCevap').addEventListener('keydown', e => { if(e.key === 'Enter') t.gonder(); });
+    t.bitis = setTimeout(() => { if(Motor.aktif() === t) t.bitti(); }, t.SURE * 1000);
+    t.sonraki();
+  },
+  durdur(){ clearTimeout(this.zaman); clearTimeout(this.bitis); },
+  sonraki(){
+    const t = this;
+    if(Motor.aktif() !== t) return;
+    if(t.deneme >= t.TOPLAM){ t.bitti(); return; }
+    t.deneme++;
+    Motor.ilerleme(t.deneme, t.TOPLAM);
+    const liste = t.KELIMELER[I18N.dil] || t.KELIMELER.en;
+    const a = liste[Math.floor(Math.random() * liste.length)];
+    let b = liste[Math.floor(Math.random() * liste.length)];
+    while(b === a) b = liste[Math.floor(Math.random() * liste.length)];
+    const ayni = Math.random() < 0.7;
+    const r1 = t.RENKLER[Math.floor(Math.random() * 2)];
+    const r2 = ayni ? r1 : t.RENKLER.find(r => r !== r1);
+    t.cevap = ayni ? a : b;
+    Motor.sahne().innerHTML =
+      '<div style="display:flex;gap:clamp(20px,5vw,56px);flex-wrap:wrap;justify-content:center;align-items:center">' +
+        '<div style="font:800 clamp(1.7rem,4.5vw,2.7rem) var(--disp);color:' + r1.kod + '">' + a + '</div>' +
+        '<div style="font:800 clamp(1.7rem,4.5vw,2.7rem) var(--disp);color:' + r2.kod + '">' + b + '</div>' +
+      '</div>';
+    t.t0 = performance.now();
+    const inp = ke('pCevap'); if(inp){ inp.value = ''; inp.focus(); }
+  },
+  gonder(){
+    const t = this;
+    if(Motor.aktif() !== t) return;
+    const inp = ke('pCevap'); const c = (inp.value || '').trim().toUpperCase();
+    if(!c){ ke('pGeri').textContent = I18N.t('p_cevap_bos'); ke('pGeri').className = 'geri-bildirim hata'; return; }
+    const sure = performance.now() - t.t0;
+    if(c === t.cevap){ t.dogru++; t.sureler.push(sure);
+      ke('pGeri').textContent = I18N.t('p_dogru') + ' · ' + (sure / 1000).toFixed(1) + I18N.t('p_sn'); ke('pGeri').className = 'geri-bildirim ok'; }
+    else { ke('pGeri').textContent = I18N.t('p_yanlis') + t.cevap; ke('pGeri').className = 'geri-bildirim hata'; }
+    clearTimeout(t.zaman);
+    t.zaman = setTimeout(() => t.sonraki(), 550);
+  },
+  bitti(){
+    const t = this;
+    t.durdur();
+    Motor.sahne().innerHTML = '<div class="nolur">' + I18N.t('p_bitti') + '</div>';
+    const oran = t.deneme ? t.dogru / t.deneme : 0;
+    const ort = t.sureler.length ? t.sureler.reduce((a, b) => a + b, 0) / t.sureler.length / 1000 : 9;
+    const hizKatsayi = Math.max(0.75, Math.min(1, 1.25 - ort / 10));
+    const puan = Math.max(0, Math.min(100, Math.round(oran * 100 * hizKatsayi)));
+    Motor.bitir(t, puan, I18N.t('p_dogru') + ' ' + t.dogru + '/' + t.deneme + ' · ' + ort.toFixed(1) + I18N.t('p_sn'), I18N.t('p_s2'));
+  }
+};
+
+/* ============ TEST 03: TEPKİ KONTROLÜ ============ */
+const TEST_TEPKI = {
+  kod:'tepki', no:3,
+  ad(){ return I18N.t('ad3'); },
+  yonerge(){ return I18N.t('p_yon3'); },
+  ipucu(){ return I18N.t('p_ipu3'); },
+  TOPLAM:10,
+  deneme:0, hedef:0, dogruTepki:0, hataliTepki:0, kacirilan:0, sureler:[], durum:'bos', t0:0, zaman:null,
+
+  kur(){
+    const t = this;
+    t.deneme=0; t.hedef=0; t.dogruTepki=0; t.hataliTepki=0; t.kacirilan=0; t.sureler=[]; t.zaman=null;
+    ke('pKontroller').innerHTML = '<button class="b" id="pDokun">' + I18N.t('p_dokun') + '</button>';
+    ke('pDokun').addEventListener('click', () => t.dokun());
+    document.addEventListener('keydown', t.tus = e => { if(e.code === 'Space'){ e.preventDefault(); t.dokun(); } });
+    t.sonraki();
+  },
+  durdur(){ clearTimeout(this.zaman); document.removeEventListener('keydown', this.tus); },
+  sonraki(){
+    const t = this;
+    if(Motor.aktif() !== t) return;
+    if(t.deneme >= t.TOPLAM){ t.bitti(); return; }
+    t.deneme++;
+    Motor.ilerleme(t.deneme, t.TOPLAM);
+    t.durum = 'bekliyor';
+    Motor.sahne().innerHTML = '<div class="hedef" style="background:#3B4A63;color:#9FB0C6">…</div>';
+    t.zaman = setTimeout(() => {
+      if(Motor.aktif() !== t) return;
+      const yesil = Math.random() < 0.7;
+      t.durum = yesil ? 'hedef' : 'tuzak';
+      if(yesil) t.hedef++;
+      Motor.sahne().innerHTML = '<div class="hedef" style="background:' + (yesil ? '#2FBF71' : '#E5484D') + ';color:#fff">' + (yesil ? '●' : '✕') + '</div>';
+      t.t0 = performance.now();
+      t.zaman = setTimeout(() => {
+        if(Motor.aktif() !== t) return;
+        if(t.durum === 'hedef'){ t.kacirilan++;
+          ke('pGeri').textContent = I18N.t('p_kacirdin'); ke('pGeri').className = 'geri-bildirim hata'; }
+        t.durum = 'bos';
+        Motor.sahne().innerHTML = '<div class="nolur">·</div>';
+        t.zaman = setTimeout(() => t.sonraki(), 400);
+      }, 1100);
+    }, 700 + Math.random() * 1800);
+  },
+  dokun(){
+    const t = this;
+    if(Motor.aktif() !== t) return;
+    if(t.durum === 'hedef'){
+      const s = performance.now() - t.t0; t.sureler.push(s); t.dogruTepki++;
+      ke('pGeri').textContent = I18N.t('p_dogru') + ' · ' + Math.round(s) + I18N.t('p_ms'); ke('pGeri').className = 'geri-bildirim ok';
+      t.durum = 'bos'; clearTimeout(t.zaman);
+      Motor.sahne().innerHTML = '<div class="nolur">·</div>';
+      t.zaman = setTimeout(() => t.sonraki(), 400);
+    } else if(t.durum === 'tuzak'){
+      t.hataliTepki++; ke('pGeri').textContent = I18N.t('p_kirmizi'); ke('pGeri').className = 'geri-bildirim hata';
+      t.durum = 'bos'; clearTimeout(t.zaman);
+      Motor.sahne().innerHTML = '<div class="nolur">·</div>';
+      t.zaman = setTimeout(() => t.sonraki(), 400);
+    } else if(t.durum === 'bekliyor'){
+      t.hataliTepki++; ke('pGeri').textContent = I18N.t('p_erken'); ke('pGeri').className = 'geri-bildirim hata';
+    }
+  },
+  bitti(){
+    const t = this;
+    t.durdur();
+    Motor.sahne().innerHTML = '<div class="nolur">' + I18N.t('p_bitti') + '</div>';
+    const ort = t.sureler.length ? t.sureler.reduce((a, b) => a + b, 0) / t.sureler.length : 1200;
+    const hizPuan = Math.max(0, Math.min(100, Math.round(100 - (ort - 250) / 6)));
+    const kontrol = t.hedef ? t.dogruTepki / t.hedef : 0;
+    const puan = Math.max(0, Math.min(100, Math.round(hizPuan * kontrol - t.hataliTepki * 8)));
+    Motor.bitir(t, puan,
+      Math.round(ort) + I18N.t('p_ms') + ' · ' + t.hataliTepki + ' / ' + t.kacirilan,
+      I18N.t('p_s3'));
+  }
+};
+
+/* ============ TEST SEÇİCİ ============ */
+let AKTIF_PANEL = TEST_SUREKLI;
+(function(){
+  const liste = ke('adimList');
+  const testler = { surekli: TEST_SUREKLI, secici: TEST_SECICI, tepki: TEST_TEPKI };
+  liste.addEventListener('click', e => {
+    const li = e.target.closest('li'); if(!li) return;
+    const t = testler[li.dataset.test];
+    if(Motor.aktif()) Motor.aktif().durdur();
+    AKTIF_PANEL = t;
+    Motor.panelHazirla(t);
+  });
+  Motor.panelHazirla(TEST_SUREKLI);
+})();
+
+/* ============ GÜNLÜK PLAN ============ */
+let PLAN_KUR = true;
+(function(){
+  const p2 = n => String(n).padStart(2, '0');
+  const secili = n => document.querySelector('input[name="' + n + '"]:checked').value;
+  ke('pOlustur').addEventListener('click', () => {
+    const cikti = ke('pCikti');
+    const ad = ke('pAd').value.trim() || '—';
+    const gs = parseInt(ke('pSure').value, 10);
+    if(!gs || gs < 30 || gs > 600){ cikti.innerHTML = '30–600'; return; }
+    const [blok, mola] = secili('mola').split('-').map(Number);
+    const bas = parseInt(secili('ritim'), 10);
+    const ritimAd = bas === 13 ? I18N.t('pl_ogleden') : bas === 19 ? I18N.t('pl_aksam') : I18N.t('pl_sabah');
+    const bs = Math.max(1, Math.round(gs / blok));
+    const L = [];
+    L.push('<b>' + ad + '</b>');
+    L.push(gs + ' dk · ' + bs + ' × ' + blok + ' + ' + mola + ' · ' + ritimAd);
+    L.push('');
+    let saat = bas, dak = 0, yapilan = 0;
+    for(let i = 1; i <= bs; i++){
+      const bit = saat * 60 + dak + blok, s2 = Math.floor(bit / 60), d2 = bit % 60;
+      L.push(i + '. ' + p2(saat) + ':' + p2(dak) + ' – ' + p2(s2) + ':' + p2(d2));
+      yapilan += blok;
+      dak += blok + mola; saat += Math.floor(dak / 60); dak = dak % 60;
+      if(saat >= 24){ L.push('24:00'); break; }
+    }
+    L.push('');
+    L.push('<b>' + yapilan + ' dk</b> / ' + gs + ' dk · ' + (yapilan * 7) + ' dk');
+    cikti.innerHTML = L.join('\n');
+  });
+})();
+
+/* ============ DİL DEĞİŞİNCE ============ */
+document.addEventListener('dil-degisti', () => {
+  if(typeof AKTIF_PANEL !== 'undefined' && AKTIF_PANEL) Motor.panelHazirla(AKTIF_PANEL);
+  ['1','2','3'].forEach(n => {
+    const el = ke('durum' + n); if(!el) return;
+    const kod = n === '1' ? 'surekli' : n === '2' ? 'secici' : 'tepki';
+    el.textContent = DURUM[kod] ? I18N.t('bitti') : I18N.t('hazir');
+  });
+  antrenmanCiz();
+  skorCiz();
+});
+
+skorCiz();
+</script>
+</body>
+</html>
